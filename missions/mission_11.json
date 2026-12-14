@@ -1,0 +1,360 @@
+{
+  "id": 11,
+  "key": "mission_11",
+  "number_text": "Mission 11",
+  "title": "March of the Last Lanterns",
+  "act": "Act Four  The Black Mire",
+  "theme": "black_mire",
+  "playable": true,
+  "status": "playable",
+  "faction": "lantern_wardens",
+  "enemy_faction": "mirekin_horde",
+  "classic_role": "Large two front assault on enemy bases.",
+  "briefing": [
+    "Every lantern in the Fenmarch now burns for one last march.",
+    "Destroy both Mirekin strongholds that guard the road to the Black Mire Citadel."
+  ],
+  "victory_text": "Two strongholds lie in ruin and the road to the Citadel is open.",
+  "map": {
+    "size": [
+      96,
+      96
+    ],
+    "seed": 11117
+  },
+  "terrain": {
+    "height_amp": 0.8,
+    "height_frequency": 0.05,
+    "timber_per_tree": 100,
+    "roads": [
+      {
+        "points": [
+          [
+            12,
+            82
+          ],
+          [
+            20,
+            18
+          ]
+        ],
+        "width": 1
+      },
+      {
+        "points": [
+          [
+            14,
+            84
+          ],
+          [
+            80,
+            60
+          ]
+        ],
+        "width": 1
+      }
+    ],
+    "creeks": [
+      {
+        "points": [
+          [
+            0,
+            48
+          ],
+          [
+            95,
+            40
+          ]
+        ],
+        "width": 3
+      }
+    ],
+    "forests": [
+      {
+        "rect": [
+          0,
+          0,
+          96,
+          4
+        ],
+        "density": 0.8
+      },
+      {
+        "rect": [
+          0,
+          92,
+          96,
+          4
+        ],
+        "density": 0.8
+      }
+    ],
+    "forest_noise": {
+      "density": 0.5,
+      "threshold": 0.3
+    },
+    "clearings": [
+      [
+        4,
+        76,
+        16,
+        16
+      ]
+    ],
+    "dirt": [
+      [
+        9,
+        81,
+        7,
+        7
+      ]
+    ],
+    "mire": [
+      [
+        40,
+        10,
+        50,
+        30
+      ]
+    ],
+    "lanterns": [],
+    "road_lantern_spacing": 8,
+    "max_road_lanterns": 20
+  },
+  "mines": [
+    {
+      "tile": [
+        30,
+        70
+      ],
+      "gold": 8000
+    },
+    {
+      "tile": [
+        60,
+        84
+      ],
+      "gold": 6000
+    }
+  ],
+  "player": {
+    "start_tile": [
+      12,
+      84
+    ],
+    "resources": {
+      "gold": 1200,
+      "timber": 700
+    },
+    "buildings": [
+      {
+        "kind": "keep",
+        "tile": [
+          10,
+          80
+        ],
+        "complete": true
+      },
+      {
+        "kind": "watchhouse",
+        "tile": [
+          16,
+          78
+        ],
+        "complete": true
+      },
+      {
+        "kind": "homestead",
+        "tile": [
+          8,
+          76
+        ],
+        "complete": true
+      }
+    ],
+    "units": [
+      {
+        "kind": "villager",
+        "tile": [
+          12,
+          86
+        ],
+        "count": 6
+      },
+      {
+        "kind": "warden",
+        "tile": [
+          16,
+          84
+        ],
+        "count": 6
+      }
+    ]
+  },
+  "captives": [],
+  "enemy": {
+    "camps": [
+      {
+        "name": "West Hold",
+        "tile": [
+          20,
+          16
+        ],
+        "radius": 7,
+        "leash": 14,
+        "buildings": [
+          {
+            "kind": "mire_stronghold",
+            "tile": [
+              19,
+              15
+            ]
+          },
+          {
+            "kind": "mire_hut",
+            "tile": [
+              14,
+              12
+            ]
+          }
+        ],
+        "units": [
+          {
+            "kind": "raider",
+            "count": 5
+          },
+          {
+            "kind": "mire_brute",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "name": "East Hold",
+        "tile": [
+          80,
+          60
+        ],
+        "radius": 7,
+        "leash": 14,
+        "buildings": [
+          {
+            "kind": "mire_stronghold",
+            "tile": [
+              79,
+              59
+            ]
+          },
+          {
+            "kind": "mire_hut",
+            "tile": [
+              84,
+              64
+            ]
+          }
+        ],
+        "units": [
+          {
+            "kind": "raider",
+            "count": 5
+          },
+          {
+            "kind": "mire_brute",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "raids": [
+      {
+        "time": 210,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 4
+          },
+          {
+            "kind": "mire_brute",
+            "count": 1
+          }
+        ],
+        "message": "A Mirekin war band crashes out of the mire"
+      },
+      {
+        "time": 420,
+        "camp": 1,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 4
+          },
+          {
+            "kind": "mire_brute",
+            "count": 1
+          }
+        ],
+        "message": "A Mirekin war band crashes out of the mire"
+      },
+      {
+        "time": 630,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 4
+          },
+          {
+            "kind": "mire_brute",
+            "count": 1
+          }
+        ],
+        "message": "A Mirekin war band crashes out of the mire"
+      },
+      {
+        "time": 840,
+        "camp": 1,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 4
+          },
+          {
+            "kind": "mire_brute",
+            "count": 1
+          }
+        ],
+        "message": "A Mirekin war band crashes out of the mire"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "holds",
+      "type": "destroy_building",
+      "kind": "mire_stronghold",
+      "count": 2,
+      "required": true,
+      "text": "Destroy both Mirekin Strongholds",
+      "short": "Strongholds"
+    }
+  ],
+  "defeat": {
+    "lose_building": "keep"
+  },
+  "unlocks": [
+    "mission_12"
+  ],
+  "environment": {
+    "fog_density": 0.016,
+    "ambient_energy": 0.6,
+    "moon_energy": 0.7,
+    "exposure": 1.1,
+    "glow": 0.9,
+    "moon_dir": [
+      -0.45,
+      0.42,
+      -0.78
+    ]
+  }
+}

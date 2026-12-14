@@ -1,0 +1,125 @@
+{
+  "title": "Shadow of the Fen",
+  "subtitle": "The Lantern Wardens Campaign",
+  "realm": "the Fenmarch",
+  "player_faction": {
+    "id": "lantern_wardens",
+    "name": "The Lantern Wardens",
+    "colour": "#4f8cff"
+  },
+  "enemy_faction": {
+    "id": "mirekin_horde",
+    "name": "The Mirekin Horde",
+    "colour": "#6dff3a"
+  },
+  "missions": [
+    {
+      "id": 1,
+      "file": "mission_01.json",
+      "title": "Lanterns of Thornwatch",
+      "act": "Act One  Embers on the Border",
+      "theme": "misty_pinewood",
+      "playable": true,
+      "password": "THORN"
+    },
+    {
+      "id": 2,
+      "file": "mission_02.json",
+      "title": "The Hollow Chapel of Vesper Fen",
+      "act": "Act One  Embers on the Border",
+      "theme": "moonlit_marsh",
+      "playable": true,
+      "password": "VESPER"
+    },
+    {
+      "id": 3,
+      "file": "mission_03.json",
+      "title": "Bells of Marrowmere",
+      "act": "Act One  Embers on the Border",
+      "theme": "moonlit_marsh",
+      "playable": true,
+      "password": "MARROW"
+    },
+    {
+      "id": 4,
+      "file": "mission_04.json",
+      "title": "The Drowned Reliquary",
+      "act": "Act Two  The Sunken Dark",
+      "theme": "sunken_crypts",
+      "playable": true,
+      "password": "DROWNED"
+    },
+    {
+      "id": 5,
+      "file": "mission_05.json",
+      "title": "Embers in the Pines",
+      "act": "Act Two  The Sunken Dark",
+      "theme": "misty_pinewood",
+      "playable": true,
+      "password": "EMBERS"
+    },
+    {
+      "id": 6,
+      "file": "mission_06.json",
+      "title": "Hold the Obsidian Bridge",
+      "act": "Act Two  The Sunken Dark",
+      "theme": "obsidian_bridge",
+      "playable": true,
+      "password": "OBSIDIAN"
+    },
+    {
+      "id": 7,
+      "file": "mission_07.json",
+      "title": "The Witch Grove of Hollowmere",
+      "act": "Act Three  Witchlight",
+      "theme": "moonlit_marsh",
+      "playable": true,
+      "password": "HOLLOW"
+    },
+    {
+      "id": 8,
+      "file": "mission_08.json",
+      "title": "Starfall Abbey",
+      "act": "Act Three  Witchlight",
+      "theme": "sunken_crypts",
+      "playable": true,
+      "password": "STARFALL"
+    },
+    {
+      "id": 9,
+      "file": "mission_09.json",
+      "title": "The Siege of Gallowmere",
+      "act": "Act Three  Witchlight",
+      "theme": "misty_pinewood",
+      "playable": true,
+      "password": "GALLOWS"
+    },
+    {
+      "id": 10,
+      "file": "mission_10.json",
+      "title": "The Ashen Causeway",
+      "act": "Act Four  The Black Mire",
+      "theme": "obsidian_bridge",
+      "playable": true,
+      "password": "CAUSEWAY"
+    },
+    {
+      "id": 11,
+      "file": "mission_11.json",
+      "title": "March of the Last Lanterns",
+      "act": "Act Four  The Black Mire",
+      "theme": "black_mire",
+      "playable": true,
+      "password": "LANTERNS"
+    },
+    {
+      "id": 12,
+      "file": "mission_12.json",
+      "title": "The Black Mire Citadel",
+      "act": "Act Four  The Black Mire",
+      "theme": "black_mire",
+      "playable": true,
+      "password": "CITADEL"
+    }
+  ]
+}

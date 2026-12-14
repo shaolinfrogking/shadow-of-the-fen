@@ -1,0 +1,291 @@
+{
+  "id": 4,
+  "key": "mission_04",
+  "number_text": "Mission 4",
+  "title": "The Drowned Reliquary",
+  "act": "Act Two  The Sunken Dark",
+  "theme": "sunken_crypts",
+  "playable": true,
+  "status": "playable",
+  "faction": "lantern_wardens",
+  "enemy_faction": "mirekin_horde",
+  "classic_role": "Rescue mission. Free captives and bring them home.",
+  "briefing": [
+    "Four lamplighters of Thornwatch were dragged into the flooded crypts beneath the old reliquary.",
+    "Find them in the dark and bring all four back to the Keep before the Mirekin take them deeper."
+  ],
+  "victory_text": "Four lamps are lit again in Thornwatch and their keepers are home.",
+  "map": {
+    "size": [
+      72,
+      72
+    ],
+    "seed": 4409
+  },
+  "terrain": {
+    "height_amp": 1.3,
+    "height_frequency": 0.05,
+    "timber_per_tree": 100,
+    "roads": [
+      {
+        "points": [
+          [
+            12,
+            14
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            56,
+            30
+          ],
+          [
+            56,
+            52
+          ]
+        ],
+        "width": 1
+      }
+    ],
+    "creeks": [
+      {
+        "points": [
+          [
+            40,
+            0
+          ],
+          [
+            42,
+            36
+          ],
+          [
+            36,
+            71
+          ]
+        ],
+        "width": 2
+      }
+    ],
+    "forests": [
+      {
+        "rect": [
+          0,
+          0,
+          72,
+          4
+        ],
+        "density": 0.8
+      },
+      {
+        "rect": [
+          0,
+          68,
+          72,
+          4
+        ],
+        "density": 0.8
+      }
+    ],
+    "forest_noise": {
+      "density": 0.5,
+      "threshold": 0.3
+    },
+    "clearings": [
+      [
+        4,
+        4,
+        16,
+        16
+      ]
+    ],
+    "dirt": [
+      [
+        9,
+        9,
+        7,
+        7
+      ]
+    ],
+    "mire": [
+      [
+        48,
+        44,
+        16,
+        16
+      ]
+    ],
+    "lanterns": [],
+    "road_lantern_spacing": 8,
+    "max_road_lanterns": 20
+  },
+  "mines": [
+    {
+      "tile": [
+        20,
+        10
+      ],
+      "gold": 4000
+    }
+  ],
+  "player": {
+    "start_tile": [
+      12,
+      12
+    ],
+    "resources": {
+      "gold": 300,
+      "timber": 200
+    },
+    "buildings": [
+      {
+        "kind": "keep",
+        "tile": [
+          10,
+          10
+        ],
+        "complete": true
+      }
+    ],
+    "units": [
+      {
+        "kind": "warden",
+        "tile": [
+          14,
+          14
+        ],
+        "count": 4
+      },
+      {
+        "kind": "villager",
+        "tile": [
+          12,
+          15
+        ],
+        "count": 3
+      }
+    ]
+  },
+  "captives": [
+    {
+      "kind": "lamplighter",
+      "tile": [
+        56,
+        54
+      ],
+      "count": 2,
+      "tag": "captive"
+    },
+    {
+      "kind": "lamplighter",
+      "tile": [
+        60,
+        30
+      ],
+      "count": 2,
+      "tag": "captive"
+    }
+  ],
+  "enemy": {
+    "camps": [
+      {
+        "name": "Reliquary Depths",
+        "tile": [
+          56,
+          52
+        ],
+        "radius": 5,
+        "leash": 14,
+        "buildings": [
+          {
+            "kind": "mire_totem",
+            "tile": [
+              54,
+              50
+            ]
+          }
+        ],
+        "units": [
+          {
+            "kind": "raider",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "name": "Crypt Gate",
+        "tile": [
+          58,
+          30
+        ],
+        "radius": 4,
+        "leash": 14,
+        "buildings": [],
+        "units": [
+          {
+            "kind": "raider",
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "raids": [
+      {
+        "time": 300,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 3
+          }
+        ],
+        "message": "The crypt guardians are roused"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "free",
+      "type": "rescue",
+      "tag": "captive",
+      "count": 4,
+      "required": true,
+      "text": "Free the 4 captive lamplighters",
+      "short": "Freed"
+    },
+    {
+      "id": "home",
+      "type": "reach",
+      "tag": "captive",
+      "area": [
+        8,
+        8,
+        10,
+        10
+      ],
+      "count": 4,
+      "required": true,
+      "text": "Bring them back to the Keep",
+      "short": "Home"
+    }
+  ],
+  "defeat": {
+    "lose_building": "keep"
+  },
+  "unlocks": [
+    "mission_05"
+  ],
+  "environment": {
+    "fog_density": 0.014,
+    "ambient_energy": 0.75,
+    "moon_energy": 0.7,
+    "exposure": 1.1,
+    "glow": 0.9,
+    "moon_dir": [
+      -0.45,
+      0.42,
+      -0.78
+    ]
+  }
+}

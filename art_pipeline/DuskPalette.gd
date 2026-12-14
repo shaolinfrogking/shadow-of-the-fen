@@ -1,0 +1,53 @@
+class_name DuskPalette
+extends RefCounted
+## The one shared Shadow of the Fen colour palette. Every texture, mesh, light and UI element reads from here
+## so every mission inherits the same midnight blue, royal purple, evergreen, emerald and amber look.
+
+const MIDNIGHT := Color("0b0e24")
+const INDIGO := Color("1d1540")
+const ROYAL_PURPLE := Color("4a2a7a")
+const HORIZON := Color("7a3a8c")
+const EVERGREEN := Color("163a2c")
+const PINE_DARK := Color("0f2a22")
+const PINE := Color("1d4a36")
+const PINE_LIGHT := Color("2f6a4a")
+const GRASS_DARK := Color("1c3428")
+const GRASS := Color("27463a")
+const GRASS_LIGHT := Color("3a6247")
+const EMERALD := Color("3dff9a")
+const NEON_GREEN := Color("7dff4a")
+const CYAN := Color("4fd8ff")
+const AMBER := Color("ffb347")
+const AMBER_DEEP := Color("ff8a2a")
+const WINDOW_GLOW := Color("ffc066")
+const STONE := Color("5f5e74")
+const STONE_LIGHT := Color("77768e")
+const STONE_DARK := Color("34334a")
+const TIMBER := Color("5a3a26")
+const TIMBER_LIGHT := Color("6e4a30")
+const TIMBER_DARK := Color("2e1d14")
+const ROOF_SLATE := Color("3b2d5c")
+const ROOF_SLATE_LIGHT := Color("4d3c74")
+const THATCH := Color("6a5630")
+const GOLD := Color("ffd25a")
+const IRON := Color("4a4c5c")
+const IRON_LIGHT := Color("7b7f94")
+const SKIN := Color("c99a7a")
+const MIRE_SKIN := Color("3e5a32")
+const MIRE_DARK := Color("1f2e1a")
+const TEAM_PLAYER := Color("4f8cff")
+const TEAM_ENEMY := Color("6dff3a")
+const MOONLIGHT := Color("8fa2ff")
+const AMBIENT := Color("4a3f7a")
+const FOG := Color("2a1f4a")
+
+const UI_BG := Color(0.055, 0.05, 0.08, 0.92)
+const UI_BORDER := Color(0.34, 0.31, 0.38)
+const UI_BORDER_DARK := Color(0.12, 0.11, 0.15)
+const UI_TEXT := Color(0.93, 0.85, 0.68)
+const UI_TEXT_DIM := Color(0.66, 0.62, 0.58)
+const UI_GOOD := Color(0.55, 1.0, 0.7)
+const UI_WARN := Color(1.0, 0.55, 0.4)
+
+static func team_color(team: int) -> Color:
+	return TEAM_PLAYER if team == 0 else TEAM_ENEMY

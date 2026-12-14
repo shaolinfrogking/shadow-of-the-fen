@@ -1,0 +1,39 @@
+; Engine configuration file.
+; Shadow of the Fen  an original dark fantasy low poly RTS for Godot 4
+
+config_version=5
+
+[application]
+
+config/name="Shadow of the Fen"
+config/description="An original dark fantasy low poly real time strategy campaign. The Lantern Wardens against the Mirekin Horde."
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+CampaignManager="*res://scripts/campaign/CampaignManager.gd"
+MusicManager="*res://scripts/core/MusicManager.gd"
+Graphics="*res://scripts/core/GraphicsSettings.gd"
+WebProbe="*res://scripts/core/WebProbe.gd"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+limits/opengl/max_lights_per_object=16
+limits/opengl/max_renderable_lights=128
+environment/defaults/default_clear_color=Color(0.03, 0.03, 0.08, 1)

@@ -1,0 +1,308 @@
+{
+  "id": 3,
+  "key": "mission_03",
+  "number_text": "Mission 3",
+  "title": "Bells of Marrowmere",
+  "act": "Act One  Embers on the Border",
+  "theme": "moonlit_marsh",
+  "playable": true,
+  "status": "playable",
+  "faction": "lantern_wardens",
+  "enemy_faction": "mirekin_horde",
+  "classic_role": "Build and defend. Hold out against timed waves.",
+  "briefing": [
+    "Marrowmere sits on stilts above the black water. The Mirekin mean to drown it before the winter moon.",
+    "Build two Watchhouses and keep the village standing until dawn breaks over the marsh."
+  ],
+  "victory_text": "Grey light breaks over Marrowmere and the Mirekin melt back into the reeds.",
+  "map": {
+    "size": [
+      72,
+      72
+    ],
+    "seed": 3307
+  },
+  "terrain": {
+    "height_amp": 1.3,
+    "height_frequency": 0.05,
+    "timber_per_tree": 100,
+    "roads": [
+      {
+        "points": [
+          [
+            0,
+            52
+          ],
+          [
+            20,
+            52
+          ],
+          [
+            36,
+            44
+          ],
+          [
+            56,
+            18
+          ]
+        ],
+        "width": 1
+      }
+    ],
+    "creeks": [
+      {
+        "points": [
+          [
+            0,
+            64
+          ],
+          [
+            30,
+            60
+          ],
+          [
+            71,
+            62
+          ]
+        ],
+        "width": 3
+      }
+    ],
+    "forests": [
+      {
+        "rect": [
+          0,
+          0,
+          72,
+          4
+        ],
+        "density": 0.8
+      },
+      {
+        "rect": [
+          0,
+          68,
+          72,
+          4
+        ],
+        "density": 0.8
+      }
+    ],
+    "forest_noise": {
+      "density": 0.45,
+      "threshold": 0.3
+    },
+    "clearings": [
+      [
+        8,
+        44,
+        16,
+        16
+      ]
+    ],
+    "dirt": [
+      [
+        13,
+        49,
+        7,
+        7
+      ]
+    ],
+    "mire": [
+      [
+        40,
+        20,
+        20,
+        20
+      ]
+    ],
+    "lanterns": [],
+    "road_lantern_spacing": 8,
+    "max_road_lanterns": 20
+  },
+  "mines": [
+    {
+      "tile": [
+        30,
+        40
+      ],
+      "gold": 5000
+    }
+  ],
+  "player": {
+    "start_tile": [
+      16,
+      52
+    ],
+    "resources": {
+      "gold": 600,
+      "timber": 300
+    },
+    "buildings": [
+      {
+        "kind": "keep",
+        "tile": [
+          14,
+          48
+        ],
+        "complete": true
+      },
+      {
+        "kind": "homestead",
+        "tile": [
+          19,
+          47
+        ],
+        "complete": true
+      }
+    ],
+    "units": [
+      {
+        "kind": "villager",
+        "tile": [
+          18,
+          52
+        ],
+        "count": 5
+      },
+      {
+        "kind": "warden",
+        "tile": [
+          13,
+          53
+        ],
+        "count": 3
+      }
+    ]
+  },
+  "captives": [],
+  "enemy": {
+    "camps": [
+      {
+        "name": "Drowned Hollow",
+        "tile": [
+          58,
+          14
+        ],
+        "radius": 6,
+        "leash": 14,
+        "buildings": [
+          {
+            "kind": "mire_hut",
+            "tile": [
+              55,
+              10
+            ]
+          },
+          {
+            "kind": "mire_hut",
+            "tile": [
+              60,
+              12
+            ]
+          }
+        ],
+        "units": [
+          {
+            "kind": "raider",
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "raids": [
+      {
+        "time": 120,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 2
+          }
+        ],
+        "message": "The bells toll. The Mirekin wade in from the marsh"
+      },
+      {
+        "time": 240,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 3
+          }
+        ],
+        "message": "The bells toll. The Mirekin wade in from the marsh"
+      },
+      {
+        "time": 360,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 4
+          }
+        ],
+        "message": "The bells toll. The Mirekin wade in from the marsh"
+      },
+      {
+        "time": 480,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 5
+          }
+        ],
+        "message": "The bells toll. The Mirekin wade in from the marsh"
+      },
+      {
+        "time": 560,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 6
+          }
+        ],
+        "message": "The bells toll. The Mirekin wade in from the marsh"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "watch",
+      "type": "build",
+      "kind": "watchhouse",
+      "count": 2,
+      "required": true,
+      "text": "Build 2 Watchhouses",
+      "short": "Watchhouses"
+    },
+    {
+      "id": "dawn",
+      "type": "survive",
+      "count": 600,
+      "required": true,
+      "text": "Hold Marrowmere until dawn",
+      "short": "Dawn"
+    }
+  ],
+  "defeat": {
+    "lose_building": "keep"
+  },
+  "unlocks": [
+    "mission_04"
+  ],
+  "environment": {
+    "fog_density": 0.011,
+    "ambient_energy": 0.75,
+    "moon_energy": 0.7,
+    "exposure": 1.1,
+    "glow": 0.9,
+    "moon_dir": [
+      -0.45,
+      0.42,
+      -0.78
+    ]
+  }
+}

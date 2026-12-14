@@ -1,0 +1,246 @@
+{
+  "id": 5,
+  "key": "mission_05",
+  "number_text": "Mission 5",
+  "title": "Embers in the Pines",
+  "act": "Act Two  The Sunken Dark",
+  "theme": "misty_pinewood",
+  "playable": true,
+  "status": "playable",
+  "faction": "lantern_wardens",
+  "enemy_faction": "mirekin_horde",
+  "classic_role": "Escort mission. Protect a key hero to a destination.",
+  "briefing": [
+    "The Lantern Bearer carries the first flame of Thornwatch to the outpost of Greywater.",
+    "Guard the Bearer through the misty pines. If the flame falls the Fenmarch falls with it."
+  ],
+  "victory_text": "The first flame reaches Greywater and a hundred lanterns are lit from it.",
+  "map": {
+    "size": [
+      80,
+      64
+    ],
+    "seed": 5501
+  },
+  "terrain": {
+    "height_amp": 1.3,
+    "height_frequency": 0.05,
+    "timber_per_tree": 100,
+    "roads": [
+      {
+        "points": [
+          [
+            4,
+            58
+          ],
+          [
+            24,
+            44
+          ],
+          [
+            44,
+            30
+          ],
+          [
+            62,
+            14
+          ],
+          [
+            74,
+            6
+          ]
+        ],
+        "width": 1
+      }
+    ],
+    "creeks": [],
+    "forests": [
+      {
+        "rect": [
+          0,
+          0,
+          80,
+          4
+        ],
+        "density": 0.8
+      },
+      {
+        "rect": [
+          0,
+          60,
+          80,
+          4
+        ],
+        "density": 0.8
+      }
+    ],
+    "forest_noise": {
+      "density": 0.55,
+      "threshold": 0.3
+    },
+    "clearings": [
+      [
+        -2,
+        48,
+        16,
+        16
+      ]
+    ],
+    "dirt": [
+      [
+        3,
+        53,
+        7,
+        7
+      ]
+    ],
+    "mire": [],
+    "lanterns": [],
+    "road_lantern_spacing": 8,
+    "max_road_lanterns": 20
+  },
+  "mines": [],
+  "player": {
+    "start_tile": [
+      6,
+      56
+    ],
+    "resources": {
+      "gold": 0,
+      "timber": 0
+    },
+    "buildings": [],
+    "units": [
+      {
+        "kind": "lantern_bearer",
+        "tile": [
+          6,
+          56
+        ],
+        "count": 1,
+        "tag": "bearer"
+      },
+      {
+        "kind": "warden",
+        "tile": [
+          8,
+          58
+        ],
+        "count": 5
+      }
+    ]
+  },
+  "captives": [],
+  "enemy": {
+    "camps": [
+      {
+        "name": "Thorn Ambush",
+        "tile": [
+          30,
+          40
+        ],
+        "radius": 3,
+        "leash": 14,
+        "buildings": [],
+        "units": [
+          {
+            "kind": "raider",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "name": "Hollow Ridge",
+        "tile": [
+          52,
+          22
+        ],
+        "radius": 4,
+        "leash": 14,
+        "buildings": [
+          {
+            "kind": "mire_totem",
+            "tile": [
+              52,
+              20
+            ]
+          }
+        ],
+        "units": [
+          {
+            "kind": "raider",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "name": "Greywater Watch",
+        "tile": [
+          64,
+          14
+        ],
+        "radius": 3,
+        "leash": 12,
+        "buildings": [],
+        "units": [
+          {
+            "kind": "raider",
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "raids": [
+      {
+        "time": 50,
+        "from": [
+          40,
+          60
+        ],
+        "units": [
+          {
+            "kind": "raider",
+            "count": 4
+          }
+        ],
+        "message": "Raiders give chase through the pines"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "escort",
+      "type": "escort",
+      "tag": "bearer",
+      "area": [
+        70,
+        4,
+        8,
+        8
+      ],
+      "count": 1,
+      "required": true,
+      "text": "Escort the Lantern Bearer to Greywater",
+      "short": "Bearer"
+    }
+  ],
+  "defeat": {
+    "lose_building": "",
+    "lose_unit_tag": "bearer"
+  },
+  "unlocks": [
+    "mission_06"
+  ],
+  "environment": {
+    "fog_density": 0.011,
+    "ambient_energy": 0.75,
+    "moon_energy": 0.7,
+    "exposure": 1.1,
+    "glow": 0.9,
+    "moon_dir": [
+      -0.45,
+      0.42,
+      -0.78
+    ]
+  }
+}

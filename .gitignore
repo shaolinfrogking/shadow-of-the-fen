@@ -1,0 +1,7 @@
+# Godot cache and builds
+.godot/
+exports/
+export/
+*.tmp
+.DS_Store
+.env*

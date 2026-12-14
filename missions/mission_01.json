@@ -1,0 +1,441 @@
+{
+  "id": 1,
+  "key": "mission_01",
+  "number_text": "Mission 1",
+  "title": "Lanterns of Thornwatch",
+  "act": "Act One  Embers on the Border",
+  "theme": "misty_pinewood",
+  "playable": true,
+  "status": "playable",
+  "faction": "lantern_wardens",
+  "enemy_faction": "mirekin_horde",
+  "classic_role": "Opening settlement mission. Build farms equivalent and a barracks equivalent while fending off scouts.",
+  "briefing": [
+    "Night has fallen on the Fenmarch for the hundredth year. The old border hamlet of Thornwatch still holds its Keep but its people sleep in tents among the pines.",
+    "Raise six Homesteads so the villagers have warm hearths and build a Watchhouse to train Lantern Wardens. Mine gold from the Moonstone Vein to the north east and fell timber in the pinewood.",
+    "Mirekin scouts have been seen beyond the creek. Their eyes burn green in the dark. Keep the lanterns lit and drive them back to the mire."
+  ],
+  "victory_text": "Six hearths glow along the Thornwatch road and the Watchhouse bell rings out across the pines. The border holds for another night.",
+  "map": {
+    "size": [
+      64,
+      64
+    ],
+    "seed": 1407
+  },
+  "terrain": {
+    "height_amp": 1.2,
+    "height_frequency": 0.05,
+    "timber_per_tree": 100,
+    "roads": [
+      {
+        "points": [
+          [
+            0,
+            35
+          ],
+          [
+            16,
+            35
+          ],
+          [
+            30,
+            35
+          ],
+          [
+            40,
+            31
+          ],
+          [
+            47,
+            21
+          ],
+          [
+            51,
+            15
+          ]
+        ],
+        "width": 1
+      },
+      {
+        "points": [
+          [
+            19,
+            33
+          ],
+          [
+            19,
+            35
+          ]
+        ],
+        "width": 1
+      },
+      {
+        "points": [
+          [
+            26,
+            63
+          ],
+          [
+            26,
+            35
+          ]
+        ],
+        "width": 1
+      },
+      {
+        "points": [
+          [
+            26,
+            35
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            34,
+            26
+          ]
+        ],
+        "width": 1
+      }
+    ],
+    "creeks": [
+      {
+        "points": [
+          [
+            0,
+            50
+          ],
+          [
+            12,
+            49
+          ],
+          [
+            22,
+            48
+          ],
+          [
+            32,
+            49
+          ],
+          [
+            44,
+            47
+          ],
+          [
+            56,
+            49
+          ],
+          [
+            63,
+            48
+          ]
+        ],
+        "width": 2
+      }
+    ],
+    "forests": [
+      {
+        "rect": [
+          0,
+          0,
+          12,
+          30
+        ],
+        "density": 0.8
+      },
+      {
+        "rect": [
+          0,
+          40,
+          14,
+          24
+        ],
+        "density": 0.75
+      },
+      {
+        "rect": [
+          12,
+          0,
+          52,
+          12
+        ],
+        "density": 0.7
+      },
+      {
+        "rect": [
+          42,
+          24,
+          22,
+          20
+        ],
+        "density": 0.7
+      },
+      {
+        "rect": [
+          28,
+          52,
+          36,
+          12
+        ],
+        "density": 0.75
+      },
+      {
+        "rect": [
+          12,
+          12,
+          12,
+          9
+        ],
+        "density": 0.5
+      }
+    ],
+    "forest_noise": {
+      "density": 0.45,
+      "threshold": 0.42
+    },
+    "clearings": [
+      [
+        10,
+        22,
+        26,
+        22
+      ]
+    ],
+    "dirt": [
+      [
+        16,
+        28,
+        8,
+        8
+      ]
+    ],
+    "mire": [],
+    "lanterns": [
+      [
+        17,
+        34
+      ],
+      [
+        21,
+        34
+      ],
+      [
+        24,
+        36
+      ],
+      [
+        27,
+        46
+      ],
+      [
+        25,
+        51
+      ],
+      [
+        33,
+        27
+      ],
+      [
+        14,
+        29
+      ],
+      [
+        24,
+        28
+      ]
+    ],
+    "road_lantern_spacing": 7,
+    "max_road_lanterns": 16
+  },
+  "mines": [
+    {
+      "tile": [
+        33,
+        22
+      ],
+      "gold": 6000,
+      "name": "Moonstone Vein"
+    }
+  ],
+  "player": {
+    "start_tile": [
+      20,
+      34
+    ],
+    "resources": {
+      "gold": 400,
+      "timber": 150
+    },
+    "buildings": [
+      {
+        "kind": "keep",
+        "tile": [
+          18,
+          30
+        ],
+        "complete": true
+      }
+    ],
+    "units": [
+      {
+        "kind": "villager",
+        "tile": [
+          22,
+          34
+        ],
+        "count": 4
+      },
+      {
+        "kind": "warden",
+        "tile": [
+          16,
+          34
+        ],
+        "count": 2
+      }
+    ]
+  },
+  "enemy": {
+    "camps": [
+      {
+        "name": "Gloomreed Camp",
+        "tile": [
+          53,
+          9
+        ],
+        "radius": 5,
+        "leash": 14,
+        "buildings": [
+          {
+            "kind": "mire_hut",
+            "tile": [
+              50,
+              6
+            ]
+          },
+          {
+            "kind": "mire_hut",
+            "tile": [
+              55,
+              7
+            ]
+          },
+          {
+            "kind": "mire_totem",
+            "tile": [
+              53,
+              11
+            ]
+          }
+        ],
+        "units": [
+          {
+            "kind": "raider",
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "raids": [
+      {
+        "time": 150,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 2
+          }
+        ],
+        "message": "Green eyes in the pines. A Mirekin scouting party approaches"
+      },
+      {
+        "time": 330,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 3
+          }
+        ],
+        "message": "The Mirekin probe the settlement again"
+      },
+      {
+        "time": 520,
+        "camp": 0,
+        "units": [
+          {
+            "kind": "raider",
+            "count": 3
+          }
+        ],
+        "message": "A larger Mirekin raid splashes across the creek"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "homesteads",
+      "type": "build",
+      "kind": "homestead",
+      "count": 6,
+      "required": true,
+      "text": "Build 6 Homesteads",
+      "short": "Homesteads"
+    },
+    {
+      "id": "watchhouse",
+      "type": "build",
+      "kind": "watchhouse",
+      "count": 1,
+      "required": true,
+      "text": "Build a Watchhouse",
+      "short": "Watchhouse"
+    },
+    {
+      "id": "raiders",
+      "type": "kill",
+      "kind": "raider",
+      "count": 11,
+      "required": false,
+      "victory_alone": true,
+      "text": "Or slay all 11 Mirekin raiders of the borderlands",
+      "short": "Raiders"
+    }
+  ],
+  "defeat": {
+    "lose_building": "keep"
+  },
+  "unlocks": [
+    "mission_02"
+  ],
+  "environment": {
+    "fog_density": 0.011,
+    "ambient_energy": 0.75,
+    "moon_energy": 0.7,
+    "exposure": 1.1,
+    "glow": 0.9,
+    "moon_dir": [
+      -0.45,
+      0.42,
+      -0.78
+    ]
+  },
+  "showcase": {
+    "rts_focus": [
+      46,
+      62
+    ],
+    "rts_yaw": 18,
+    "rts_dist": 31,
+    "rts_tilt": 29,
+    "eye_pos": [
+      52,
+      76
+    ],
+    "eye_yaw": 38,
+    "eye_pitch": 5
+  }
+}
