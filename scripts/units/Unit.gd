@@ -38,6 +38,8 @@ var stuck := 0
 var model: Node3D
 var weapon_pivot: Node3D
 var ring: MeshInstance3D
+## True while a group move waits its turn in GameWorld's path queue (big selections are pathed a few per frame)
+var path_pending := false
 
 func setup(w: GameWorld, k: String, t: int) -> void:
 	world = w
@@ -73,13 +75,18 @@ func clear_task() -> void:
 	path = PackedVector3Array()
 	path_i = 0
 	stuck = 0
+	path_pending = false
 
-func command_move(t: Vector2i) -> void:
+func command_move(t: Vector2i, deferred: bool = false) -> void:
 	clear_task()
 	order = "move"
 	goal_tile = t
 	status_text = "Marching"
-	path_to_tile(t)
+	if deferred and world:
+		path_pending = true
+		world.queue_path(self, t)
+	else:
+		path_to_tile(t)
 
 func command_attack(e) -> void:
 	clear_task()
@@ -106,11 +113,13 @@ func engage(e) -> void:
 	repath_cd = 0.0
 
 func path_to_tile(t: Vector2i) -> void:
+	path_pending = false
 	path = world.find_path(position, t)
 	path_i = 0
 
 func path_to_entity(e) -> void:
 	var a := world.approach_tile(e, position)
+	path_pending = false
 	path = world.find_path(position, a)
 	path_i = 0
 
@@ -206,6 +215,8 @@ func _attack(delta: float) -> void:
 		step_path(delta)
 
 func step_path(delta: float) -> bool:
+	if path_pending:
+		return false
 	if path_i >= path.size():
 		return true
 	var wp := path[path_i]

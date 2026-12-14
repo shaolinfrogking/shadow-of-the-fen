@@ -82,6 +82,7 @@ func corner_h(cx: int, cz: int) -> float:
 func set_corner_h(cx: int, cz: int, v: float) -> void:
 	if cx >= 0 and cz >= 0 and cx <= w and cz <= h:
 		heights[cz * (w + 1) + cx] = v
+		_top_h = -INF
 
 func terrain_height(x: float, z: float) -> float:
 	var fx := clampf(x / TILE, 0.0, float(w) - 0.001)
@@ -461,8 +462,37 @@ func alert_under_attack(victim, attacker) -> void:
 			if u.position.distance_to(victim.position) < 22.0:
 				u.engage(attacker)
 
+## Group move path requests, served a few per frame so a big selection never stalls one frame
+var _path_queue: Array = []
+var _top_h := -INF
+
+func queue_path(u, t: Vector2i) -> void:
+	_path_queue.append([u, t])
+
+func _pump_paths() -> void:
+	var t0 := Time.get_ticks_usec()
+	var n := 0
+	while not _path_queue.is_empty() and (n < 3 or Time.get_ticks_usec() - t0 < 1500):
+		var e: Array = _path_queue.pop_front()
+		var u = e[0]
+		if is_instance_valid(u) and u.alive and u.path_pending and u.goal_tile == e[1]:
+			u.path = find_path(u.position, e[1])
+			u.path_i = 0
+			u.path_pending = false
+			n += 1
+
+## Highest terrain corner, so screen to ground picking can skip the empty air above the map
+func top_height() -> float:
+	if _top_h == -INF:
+		_top_h = deck_height
+		for v in heights:
+			_top_h = maxf(_top_h, v)
+	return _top_h
+
 func _process(delta: float) -> void:
 	elapsed += delta
+	if not _path_queue.is_empty():
+		_pump_paths()
 	_attack_msg_cd -= delta
 	_separate()
 	if _lanterns.is_empty() and is_inside_tree():

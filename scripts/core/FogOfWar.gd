@@ -34,6 +34,8 @@ func setup(wd: GameWorld) -> void:
 	visible_now.fill(0)
 	bytes.resize(w * h)
 	bytes.fill(0)
+	_is_active.resize(w * h)
+	_is_active.fill(0)
 	img = Image.create_from_data(w, h, false, Image.FORMAT_R8, bytes)
 	tex = ImageTexture.create_from_image(img)
 	set_enabled(enabled)
@@ -58,8 +60,20 @@ func reveal(t: Vector2i, r: int) -> void:
 		var p: Vector2i = t + o
 		if p.x >= 0 and p.y >= 0 and p.x < w and p.y < h:
 			var i := p.y * w + p.x
-			visible_now[i] = 1
+			if visible_now[i] == 0:
+				visible_now[i] = 1
+				_vis_list.append(i)
 			explored[i] = 1
+
+## Tiles currently in sight, and the tiles whose shroud is still easing towards its target
+var _vis_list := PackedInt32Array()
+var _active := PackedInt32Array()
+var _is_active := PackedByteArray()
+
+func _activate(i: int) -> void:
+	if _is_active[i] == 0:
+		_is_active[i] = 1
+		_active.append(i)
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -83,18 +97,24 @@ func update_now(dt: float) -> void:
 			sig.append(int(b.stats["sight"]) if b.complete else 3)
 	if sig != _last_sig:
 		_last_sig = sig
-		_settling = true
+		# Every tile that was in sight or is in sight now may need to ease, so only those go on the active list
+		for i in _vis_list:
+			_activate(i)
 		visible_now.fill(0)
+		_vis_list = PackedInt32Array()
 		for u in world.units:
 			if u.alive and u.team == Defs.TEAM_PLAYER and not u.captive:
 				reveal(world.world_to_tile(u.position), int(u.stats["sight"]))
 		for b in world.buildings:
 			if b.alive and b.team == Defs.TEAM_PLAYER:
 				reveal(b.origin + Vector2i(b.size / 2, b.size / 2), int(b.stats["sight"]) if b.complete else 3)
-	if _settling:
+		for i in _vis_list:
+			_activate(i)
+	if not _active.is_empty():
+		# Ease only the tiles that are still changing (a few hundred) instead of all 4096 every pass
 		var k := clampf(dt * 3.5, 0.0, 1.0)
-		var moving := false
-		for i in w * h:
+		var still := PackedInt32Array()
+		for i in _active:
 			var target := 0.0
 			if visible_now[i] == 1:
 				target = 1.0
@@ -103,12 +123,13 @@ func update_now(dt: float) -> void:
 			var cur := shown[i]
 			if absf(cur - target) > 0.01:
 				cur = lerpf(cur, target, k)
-				moving = true
+				still.append(i)
 			else:
 				cur = target
+				_is_active[i] = 0
 			shown[i] = cur
 			bytes[i] = int(cur * 255.0)
-		_settling = moving
+		_active = still
 		version += 1
 		img.set_data(w, h, false, Image.FORMAT_R8, bytes)
 		tex.update(img)
@@ -123,7 +144,8 @@ func reveal_all() -> void:
 	explored.fill(1)
 	visible_now.fill(1)
 	_last_sig = PackedInt32Array([-999999])
-	_settling = true
+	for i in w * h:
+		_activate(i)
 
 func is_visible_tile(t: Vector2i) -> bool:
 	if not enabled:

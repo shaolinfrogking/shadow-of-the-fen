@@ -1,0 +1,31 @@
+<title>Shadow of the Fen</title>
+<meta name="description" content="Shadow of the Fen, an original dark fantasy low poly real time strategy campaign.">
+<style>
+#status-progress,#status-splash{display:none!important;}
+#status{background:#05040d!important;}
+.sotf-title{font:34px Georgia,serif;letter-spacing:6px;color:#E8B86A;margin-bottom:26px;text-shadow:0 0 14px rgba(232,184,106,.4);}
+.sotf-load{display:flex;flex-direction:column;align-items:center;margin-top:18px;color:#E8B86A;font:20px Georgia,serif;letter-spacing:1px;}
+.sotf-blade{position:relative;width:660px;height:52px;}
+.sotf-sword{position:absolute;left:28px;top:0;width:390px;height:52px;transition:transform .25s linear;will-change:transform;}
+.sotf-sheath{position:absolute;left:0;top:0;width:299px;height:52px;}
+.sotf-glow{position:absolute;left:276px;top:-6px;width:44px;height:64px;border-radius:50%;background:radial-gradient(closest-side,rgba(232,184,106,.55),rgba(232,184,106,0));animation:sotf-pulse 1.4s ease-in-out infinite alternate;will-change:opacity;pointer-events:none;}
+.sotf-loop .sotf-sword{animation:sotf-draw 1.6s ease-in-out infinite alternate;}
+.sotf-txt{margin-top:12px;text-shadow:0 0 8px rgba(232,184,106,.35);}
+.sotf-pct{color:#f2e2ff;margin-left:8px;}
+@keyframes sotf-draw{from{transform:translateX(0)}to{transform:translateX(268px)}}
+@keyframes sotf-pulse{from{opacity:.35}to{opacity:1}}
+@media (max-width:760px){.sotf-blade{transform:scale(.6);margin:-10px 0;}}
+#sotf-loading{position:fixed;left:0;top:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(5,4,13,0.94);z-index:10;pointer-events:none;}
+</style>
+<script>
+(function(){
+var R='M44 15v10M44 17l4-2M44 20l4-2 M68 15v10M68 15l4 2-4 2 4 6 M92 15v10M92 19l-2-4M92 19l2-4 M116 15v10M116 15l-2 3M116 15l2 3 M140 15v10M140 18l3 2-3 2 M164 15l2 3-2 3-2-3z M162 21l-1 4M166 21l1 4';
+var SWORD='<svg width="390" height="52" viewBox="0 0 300 40"><defs><linearGradient id="sotfb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f6"/><stop offset=".5" stop-color="#a9aec0"/><stop offset="1" stop-color="#5d6278"/></linearGradient></defs><polygon points="4,20 24,13 210,14 210,26 24,27" fill="url(#sotfb)" stroke="#3a3d4d" stroke-width=".8"/><line x1="30" y1="20" x2="200" y2="20" stroke="#6c7088" stroke-width=".8"/><path d="'+R+'" stroke="#E8B86A" stroke-width="1.1" fill="none" stroke-linecap="round"/><rect x="209" y="5" width="9" height="30" rx="2" fill="#b8893f" stroke="#6b4a1c"/><rect x="218" y="15" width="44" height="10" rx="2" fill="#3a2418"/><path d="M224 15v10M231 15v10M238 15v10M245 15v10M252 15v10" stroke="#5c3a26" stroke-width="2"/><circle cx="268" cy="20" r="7" fill="#b8893f" stroke="#6b4a1c"/><circle cx="268" cy="20" r="3" fill="#3dff9a"/></svg>';
+var SHEATH='<svg width="299" height="52" viewBox="0 0 230 40"><polygon points="2,20 20,11 222,11 222,29 20,29" fill="#24161d" stroke="#5a3b2a" stroke-width="1.2"/><polygon points="2,20 20,11 30,11 30,29 20,29" fill="#b8893f" stroke="#6b4a1c"/><rect x="110" y="10" width="8" height="20" fill="#8a6a2e"/><rect x="206" y="9" width="16" height="22" rx="1" fill="#b8893f" stroke="#6b4a1c"/><path d="M60 15l3 5-3 5-3-5z M150 15v10M150 15l3 3M150 15l-3 3" stroke="#E8B86A" stroke-opacity=".45" fill="none"/></svg>';
+function make(msg){var w=document.createElement('div');w.className='sotf-load';w.innerHTML='<div class="sotf-title">SHADOW OF THE FEN</div><div class="sotf-blade"><div class="sotf-sword">'+SWORD+'</div><div class="sotf-sheath">'+SHEATH+'</div><div class="sotf-glow"></div></div><div class="sotf-txt"><span class="sotf-msg"></span><span class="sotf-pct"></span></div>';w.querySelector('.sotf-msg').textContent=msg;return w;}
+window.sotfLoading=function(on){var d=document.getElementById('sotf-loading');if(!d){d=document.createElement('div');d.id='sotf-loading';var l=make('Lighting the lanterns');l.classList.add('sotf-loop');d.appendChild(l);document.body.appendChild(d);}d.style.display=on?'flex':'none';};
+document.addEventListener('DOMContentLoaded',function(){var st=document.getElementById('status'),pr=document.getElementById('status-progress');if(!st||!pr)return;var l=make('Drawing the blade');st.insertBefore(l,pr);var sw=l.querySelector('.sotf-sword'),msg=l.querySelector('.sotf-msg'),pct=l.querySelector('.sotf-pct');
+var iv=setInterval(function(){if(!document.body.contains(st)){clearInterval(iv);return;}if(pr.style.display==='none'){l.style.display='none';return;}l.style.display='';var has=pr.hasAttribute('value')&&pr.max>0;var p=has?Math.min(1,pr.value/pr.max):0;if(p>=1){if(!l.classList.contains('sotf-loop')){l.classList.add('sotf-loop');sw.style.transform='';msg.textContent='Waking the Fen';pct.textContent='';}}else{sw.style.transform='translateX('+(p*268).toFixed(1)+'px)';pct.textContent=has?Math.round(p*100)+'%':'';}},100);});
+document.addEventListener('DOMContentLoaded',function(){var n=document.getElementById('status-notice');if(!n||!window.MutationObserver)return;var done=false;var f=function(){if(done||n.textContent.indexOf('WebGL2')<0)return;done=true;var h=document.createElement('div');h.style.marginTop='10px';h.textContent='Tip for Brave or Chrome on a Mac, open Settings, then System, switch on Use graphics acceleration when available and relaunch the browser. Also check that Brave Shields are not blocking this page.';n.appendChild(h);};f();new MutationObserver(f).observe(n,{childList:true,characterData:true,subtree:true});setTimeout(f,500);setTimeout(f,2000);});
+})();
+</script>

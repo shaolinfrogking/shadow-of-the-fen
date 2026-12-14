@@ -187,12 +187,24 @@ func _pick_mine_mesh(screen: Vector2):
 
 ## The pine whose trunk and canopy are under the cursor, or (-1, -1). Picks by the projected tree so a
 ## click high on the canopy still finds it even though the ground behind belongs to another tile.
-func pick_tree(screen: Vector2) -> Vector2i:
+func pick_tree(screen: Vector2, around: Vector2i = Vector2i(-1, -1)) -> Vector2i:
 	var cam := rig.cam
 	var best := Vector2i(-1, -1)
 	var best_score := INF
 	var cam_pos := cam.global_position
-	for t in world.trees.keys():
+	# A pine under the cursor always stands within a few tiles of the ground point behind it, so only test
+	# those instead of every pine on the map (about 1500 on Mission 1)
+	var cands: Array
+	if around.x >= 0:
+		cands = []
+		for y in range(-PICK_TREE_R, PICK_TREE_R + 1):
+			for x in range(-PICK_TREE_R, PICK_TREE_R + 1):
+				var k := around + Vector2i(x, y)
+				if world.trees.has(k):
+					cands.append(k)
+	else:
+		cands = world.trees.keys()
+	for t in cands:
 		var base: Vector3 = world.tile_center(t)
 		var lo := base + Vector3(0, 0.3, 0)
 		var hi := base + Vector3(0, 3.0, 0)
@@ -210,6 +222,8 @@ func pick_tree(screen: Vector2) -> Vector2i:
 			best_score = score
 			best = t
 	return best
+
+const PICK_TREE_R := 7
 
 func click_select(screen: Vector2) -> void:
 	var e = pick_entity(screen)
@@ -278,7 +292,7 @@ func issue_command(screen: Vector2) -> void:
 		if u is Villager:
 			has_villager = true
 	# only Villagers fell timber, so pine picking only steers orders when one is selected
-	var tree_t := pick_tree(screen) if tgt == null and has_villager else Vector2i(-1, -1)
+	var tree_t := pick_tree(screen, tile if gp != null else Vector2i(-1, -1)) if tgt == null and has_villager else Vector2i(-1, -1)
 	if tree_t.x < 0 and has_villager and world.trees.has(tile):
 		tree_t = tile
 	if tree_t.x >= 0:
@@ -293,7 +307,8 @@ func issue_command(screen: Vector2) -> void:
 		return
 	var offs := _formation(units.size())
 	for i in units.size():
-		units[i].command_move(tile + offs[i])
+		# the first few march at once, the rest get their paths over the next frames
+		units[i].command_move(tile + offs[i], i >= 4)
 	if gp != null:
 		_show_marker(gp)
 
@@ -329,17 +344,60 @@ func begin_place(kind: String) -> void:
 		return
 	cancel_place()
 	place_kind = kind
-	ghost = LowPolyMeshFactory.building_model(kind, Defs.TEAM_PLAYER)
-	for l in ghost.find_children("*", "OmniLight3D", true, false):
-		l.queue_free()
-	world.add_child(ghost)
+	ghost = _ghost_for(kind)
+	ghost.visible = true
 	_update_ghost(get_viewport().get_mouse_position())
 
 func cancel_place() -> void:
 	place_kind = ""
 	if ghost:
-		ghost.queue_free()
+		ghost.visible = false
 		ghost = null
+
+## Placement ghosts are built once per kind and then shown or hidden, instead of rebuilding the whole
+## building mesh every time the player presses 1 or 2
+var _ghost_cache: Dictionary = {}
+
+func _ghost_for(kind: String) -> Node3D:
+	if _ghost_cache.has(kind) and is_instance_valid(_ghost_cache[kind]):
+		return _ghost_cache[kind]
+	var g := LowPolyMeshFactory.building_model(kind, Defs.TEAM_PLAYER)
+	for l in g.find_children("*", "OmniLight3D", true, false):
+		l.get_parent().remove_child(l)
+		l.free()
+	g.set_meta("meshes", g.find_children("*", "MeshInstance3D", true, false))
+	g.set_meta("ok", -1)
+	g.visible = false
+	world.add_child(g)
+	_ghost_cache[kind] = g
+	return g
+
+func _set_ghost_ok(g: Node3D, ok: bool) -> void:
+	if int(g.get_meta("ok", -1)) == int(ok):
+		return
+	g.set_meta("ok", int(ok))
+	var gm := LowPolyMeshFactory.ghost_material(ok)
+	for mi in g.get_meta("meshes", []):
+		(mi as MeshInstance3D).material_override = gm
+
+## Called while the loading cover is still up. Shows each placement ghost (in both colours) and every
+## selection ring for a few frames so their shaders compile now and not on the player's first click.
+func prewarm(on: bool) -> void:
+	var i := 0
+	for kind in ["homestead", "watchhouse"]:
+		var g := _ghost_for(kind)
+		if on:
+			var c := world.tile_center(world.player_start + Vector2i(2 * i - 1, 2))
+			g.position = c
+			_set_ghost_ok(g, i == 0)
+		g.visible = on
+		i += 1
+	for e in world.units + world.buildings:
+		if is_instance_valid(e) and e.ring:
+			e.ring.visible = on or e.selected
+	marker.visible = on
+	if on:
+		marker.position = world.tile_center(world.player_start) + Vector3(0, 0.1, 0)
 
 func _update_ghost(screen: Vector2) -> void:
 	var gp = rig.ground_point(screen)
@@ -352,9 +410,7 @@ func _update_ghost(screen: Vector2) -> void:
 	var c := Vector3((ghost_origin.x + size * 0.5) * Defs.TILE, 0, (ghost_origin.y + size * 0.5) * Defs.TILE)
 	c.y = world.terrain_height(c.x, c.z)
 	ghost.position = c
-	var gm := LowPolyMeshFactory.ghost_material(ghost_ok)
-	for mi in ghost.find_children("*", "MeshInstance3D", true, false):
-		(mi as MeshInstance3D).material_override = gm
+	_set_ghost_ok(ghost, ghost_ok)
 
 func try_place() -> bool:
 	if place_kind == "":

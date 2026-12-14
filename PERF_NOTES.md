@@ -49,3 +49,44 @@ Browser test with SwiftShader (very pessimistic, the 2D title alone only reaches
 ## Tests
 autotest (victory t=336, same as before), check-all 12 of 12, passwordtest pass, audiotest, playtest (victory t=273), uitest 44 of 44.
 
+
+# Selection lag, tutorial and sword loader pass, 14 Dec 2026 (v1.1)
+
+Backup made before this pass, /workspace/duskrealm-backup-selectfix-20261214/ (project.tgz without exports or .godot, plus the zip that was current). The previous zip is now exports/shadow-of-the-fen-web-itch-prev-lowspec.zip.
+
+## What was slow with a big selection
+1. Every right click with villagers selected tested all 1542 pines on the map one by one (two screen projections each) to see if a tree was under the cursor. About 4 ms native on its own, far more in the browser on an old CPU.
+2. A group move worked out every unit's A star path in the same frame. With 30 or more units that was about 20 ms native per click.
+3. The screen to ground pick marched a ray in half unit steps from the camera itself, so most of the steps were in empty air.
+4. The selection card set a fresh theme override on its crest every quarter second, which relaid out the whole card.
+5. The fog of war eased all 4096 tiles every tenth of a second whenever a friendly unit changed tile, which is all the time while a group is walking.
+6. The placement ghost (press 1 or 2) rebuilt the whole building mesh every time, and its see through material and the selection rings were only compiled by the GPU the first time they appeared. On Intel HD 4000 under ANGLE that first compile can freeze the page for a moment, which looks like a hang on the first select or build.
+
+## Changes
+- RTSController.pick_tree only tests pines within 7 tiles of the clicked ground point.
+- Group moves path the first 4 units at once and queue the rest. GameWorld serves the queue with a 1.5 ms budget per frame (at least 3 a frame). Unit.path_pending keeps those units in place until their path arrives.
+- CameraRig.ground_point starts the ray march where the ray drops below the highest point of the map (GameWorld.top_height).
+- HUD only swaps the crest style when it actually changes.
+- FogOfWar keeps an active list of tiles that are still easing and only touches those.
+- Placement ghosts are built once per kind and then shown or hidden, and only change material when the colour flips.
+- RTSController.prewarm shows both ghosts in both colours, every selection ring and the move marker for the first frames of a mission, under the loading cover, so their shaders compile before the player can click.
+- A* jumping (JPS) was tried and rejected, it was 8 times slower on these maps.
+
+## Numbers (native Godot under xvfb with llvmpipe, 1280 x 720, Low, no governor, --bench=180 --selbench)
+Mission 1 as Paul plays it (6 units selected)
+- right click order, before 0.5 to 10.5 ms (avg about 6), after 0.5 to 1.1 ms
+- frame avg with everything selected and walking, before 32.5 ms, after 31.4 ms (render bound on llvmpipe)
+With 30 extra units (32 selected)
+- right click order, before about 20 ms (up to 25), after 0.6 to 1.7 ms
+- moving with selection, worst frame before 78.6 ms, after 55.9 ms, script process before 63 ms, after 50 ms
+- fog update while walking, before 1.54 ms, after 0.96 ms
+Browser (Chrome on llvmpipe, 4x CPU throttle, seltest.js), Mission 1, select all then 12 right clicks, about 21 fps before and after with no frame over 250 ms in either. The software GPU is the limit in that proxy, so the gains show up as fewer click spikes rather than higher average fps.
+
+## Tutorial
+scripts/ui/Tutorial.gd. Eleven tips on Mission 1, shown one at a time under the top bar. Each one moves on when the player does it, info tips have a Next button. Skip tutorial ends it, H or Show Tutorial in the pause menu starts it again, user://tutorial.cfg remembers that it was finished or skipped. Not created for automated runs. --tuttest walks every tip with real commands.
+
+## Sword loader
+The page loader is in export_presets.cfg (html/head_include), with a readable copy in web_shell/head_include.html. A sword slides out of its sheath as the download progresses, then keeps drawing while the engine wakes. The same sword plays on the in game "Lighting the lanterns" cover. CSS and inline SVG only, the animation is a compositor transform so it keeps moving while the game thread is busy, and the 100 ms progress poll stops as soon as the game starts.
+
+## Tests after this pass
+autotest victory t=337, check-all 12 of 12, passwordtest pass, playtest victory t=266, uitest 44 of 44, tuttest pass.

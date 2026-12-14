@@ -169,6 +169,10 @@ func ground_point(screen: Vector2):
 	var o := cam.project_ray_origin(screen)
 	var d := cam.project_ray_normal(screen)
 	var t := 0.0
+	# Start the march where the ray drops below the highest point of the map instead of at the camera
+	var top := world.top_height() + 0.5
+	if d.y < -0.0001 and o.y > top:
+		t = maxf(0.0, (o.y - top) / -d.y - 0.5)
 	var prev := o
 	while t < 500.0:
 		var p := o + d * t

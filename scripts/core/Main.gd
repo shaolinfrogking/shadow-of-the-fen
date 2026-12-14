@@ -37,8 +37,9 @@ var ai: MirekinAI
 var mission: Dictionary = {}
 var args: Dictionary = {}
 var title: TitleScreen
+var tutorial: Tutorial
 
-const SKIP_TITLE := ["mission", "password", "autotest", "check-all", "audiotest", "passwordtest", "capture", "playtest", "bench"]
+const SKIP_TITLE := ["tuttest", "mission", "password", "autotest", "check-all", "audiotest", "passwordtest", "capture", "playtest", "bench"]
 
 func _ready() -> void:
 	_parse_args()
@@ -95,9 +96,75 @@ func _ready() -> void:
 		_run_playtest()
 	elif args.has("bench"):
 		_run_bench()
+	elif args.has("tuttest"):
+		_run_tuttest()
 	else:
 		get_tree().paused = true
+		if DisplayServer.get_name() != "headless":
+			# compile the selection ring and placement ghost shaders now, under the loading cover
+			controller.prewarm(true)
+			_prewarming = true
 		hud.show_briefing()
+
+## --tuttest  walks the Mission 1 tutorial through every tip with real commands and checks each one advances
+func _run_tuttest() -> void:
+	get_tree().paused = false
+	rig.input_enabled = false
+	var was_done := Tutorial.is_done()
+	tutorial = Tutorial.new()
+	add_child(tutorial)
+	tutorial.setup(self, false)
+	tutorial.start()
+	var vills := _player_units("villager")
+	var acts := [
+		func(): tutorial.advance(),
+		func(): rig.dist += 3.0,
+		func(): controller.select([vills[0]]),
+		func(): controller.select(controller.own_units() + _player_units("villager") + _player_units("warden")),
+		func():
+			for u in controller.own_units():
+				u.command_move(world.player_start + Vector2i(2, 2)),
+		func(): vills[1].command_gather_gold(world.mines[0]),
+		func(): vills[2].command_gather_timber(world.nearest_tree(world.world_to_tile(vills[2].position), 30)),
+		func():
+			controller.select([vills[3]])
+			for r in range(2, 12):
+				var done := false
+				for y in range(-r, r + 1):
+					for x in range(-r, r + 1):
+						if not done and world.can_place("homestead", world.player_start + Vector2i(x, y)):
+							done = controller.place_at("homestead", world.player_start + Vector2i(x, y))
+				if done:
+					break,
+		func():
+			for b in world.buildings:
+				if b.kind == "keep" and b.team == 0:
+					b.queue_unit("villager"),
+		func(): tutorial.advance(),
+		func(): tutorial.advance(),
+	]
+	var ok := true
+	for k in acts.size():
+		var before := tutorial.i
+		var text := tutorial.lbl_text.text
+		(acts[k] as Callable).call()
+		for f in 12:
+			await get_tree().process_frame
+			if tutorial.i != before:
+				break
+		var moved := tutorial.i != before
+		ok = ok and moved
+		print("TUTTEST tip %d %s  %s" % [k + 1, "advanced" if moved else "STUCK", text])
+	ok = ok and tutorial.i == -1 and Tutorial.is_done() and not tutorial.panel.visible
+	print("TUTTEST RESULT %s" % ("pass" if ok else "FAIL"))
+	Tutorial.set_done(was_done)
+	MusicManager.quit_clean(0)
+
+func _is_test_run() -> bool:
+	for k in ["tuttest", "autotest", "playtest", "bench", "capture", "audiotest", "check-all", "passwordtest", "reachprobe"]:
+		if args.has(k):
+			return true
+	return false
 
 func _parse_args() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -141,6 +208,11 @@ func _build_mission() -> void:
 	hud.setup(self)
 	tracker.victory.connect(_on_victory)
 	tracker.defeat.connect(_on_defeat)
+	# The step by step guide, started on Mission 1 the first time and shown again with H or the pause menu
+	if not _is_test_run():
+		tutorial = Tutorial.new()
+		add_child(tutorial)
+		tutorial.setup(self, int(mission.get("id", 1)) == 1 and not Tutorial.is_done())
 	if ((DisplayServer.get_name() != "headless" and not args.has("capture") and not args.has("check-all")) or args.has("governor")) and not args.has("nogov"):
 		var gov := PerfGovernor.new()
 		gov.name = "PerfGovernor"
@@ -212,9 +284,14 @@ func set_web_loading(on: bool) -> void:
 		JavaScriptBridge.eval("window.sotfLoading && window.sotfLoading(%s)" % ("true" if on else "false"), true)
 
 ## Hides the page cover once the new scene has drawn a few frames (shaders compiled, briefing or title showing)
+var _prewarming := false
+
 func _hide_web_loading() -> void:
 	for i in 3:
 		await get_tree().process_frame
+	if _prewarming and is_instance_valid(controller):
+		_prewarming = false
+		controller.prewarm(false)
 	set_web_loading(false)
 
 func _show_loading() -> void:
@@ -331,6 +408,9 @@ func _run_bench() -> void:
 			for hn in world.props_root.get_children():
 				if String(hn.name).begins_with(nm):
 					hn.visible = false
+	if args.has("selbench"):
+		await _run_selbench(frames)
+		return
 	for i in 10:
 		await get_tree().process_frame
 	var idle_t0 := Time.get_ticks_usec()
@@ -435,6 +515,110 @@ func _run_bench() -> void:
 		sum += float(x)
 	print("BENCH frames=%d avg=%.2fms median=%.2fms p95=%.2fms worst=%.2fms  draw_calls=%d objects=%d primitives=%d script_process_max=%.2fms" % [frames, sum / frames, samples[frames / 2], samples[int(frames * 0.95)], samples[frames - 1], draw, objs, prims, proc])
 	MusicManager.quit_clean(0)
+
+## Select all and group move benchmark (--bench=FRAMES --selbench). Measures plain play, then everything
+## selected, then everything selected while a group move is ordered every half second, like a player
+## clicking around with a big selection.
+func _run_selbench(frames: int) -> void:
+	if args.has("pathbench"):
+		var goals: Array = []
+		for gi in 60:
+			goals.append(world.nearest_walkable(Vector2i(randi() % world.w, randi() % world.h), world.player_start))
+		for jmp in [false, true]:
+			world.astar.jumping_enabled = jmp
+			var tp := Time.get_ticks_usec()
+			var npts := 0
+			for g in goals:
+				npts += world.find_path(world.tile_center(world.player_start), g).size()
+			print("BENCH path jumping=%s ms per path=%.3f waypoints=%d" % [jmp, float(Time.get_ticks_usec() - tp) / 1000.0 / goals.size(), npts])
+		world.astar.jumping_enabled = false
+		var tq := Time.get_ticks_usec()
+		for k in 20:
+			controller.pick_tree(get_viewport().get_visible_rect().size * 0.5)
+		print("BENCH pick_tree ms=%.3f" % (float(Time.get_ticks_usec() - tq) / 20000.0))
+	controller.select([])
+	rig.focus = world.tile_center(world.player_start)
+	rig.apply()
+	for i in 20:
+		await get_tree().process_frame
+	var res := {}
+	res["none"] = await _sample_frames(frames, false)
+	var vs := get_viewport().get_visible_rect().size
+	var t0 := Time.get_ticks_usec()
+	controller.box_select(Rect2(Vector2.ZERO, vs))
+	var t_box := float(Time.get_ticks_usec() - t0) / 1000.0
+	print("BENCH selbench selected=%d box_select ms=%.2f" % [controller.selected.size(), t_box])
+	_sys_times("selected")
+	res["selected"] = await _sample_frames(frames, false)
+	var cmd_ms: Array = []
+	var pts := [vs * Vector2(0.62, 0.55), vs * Vector2(0.4, 0.6), vs * Vector2(0.5, 0.45), vs * Vector2(0.3, 0.5)]
+	for k in 8:
+		var t1 := Time.get_ticks_usec()
+		controller.issue_command(pts[k % pts.size()])
+		cmd_ms.append(float(Time.get_ticks_usec() - t1) / 1000.0)
+		await get_tree().process_frame
+	var t2 := Time.get_ticks_usec()
+	var tr := controller.pick_tree(vs * 0.5)
+	print("BENCH selbench pick_tree ms=%.2f trees=%d  issue_command ms %s" % [float(Time.get_ticks_usec() - t2) / 1000.0, world.trees.size(), str(cmd_ms)])
+	_sys_times("moving")
+	res["moving"] = await _sample_frames(frames, true, pts)
+	for k in res:
+		var s: Dictionary = res[k]
+		print("BENCH selbench %-9s avg=%.2fms p95=%.2fms worst=%.2fms process=%.2fms draw_calls=%d" % [k, s["avg"], s["p95"], s["worst"], s["proc"], s["draw"]])
+	MusicManager.quit_clean(0)
+
+func _sys_times(label: String) -> void:
+	var us := {"world": 0, "fog": 0, "minimap": 0, "units": 0, "card": 0, "hudtop": 0, "ctrl": 0}
+	var reps := 20
+	for i in reps:
+		var t0 := Time.get_ticks_usec()
+		world._process(1.0 / 60.0)
+		var t1 := Time.get_ticks_usec()
+		fog.update_now(0.1)
+		var t2 := Time.get_ticks_usec()
+		hud._update_minimap()
+		var t3 := Time.get_ticks_usec()
+		for u in world.units:
+			u._process(1.0 / 60.0)
+		var t4 := Time.get_ticks_usec()
+		hud._update_card()
+		var t5 := Time.get_ticks_usec()
+		hud._refresh_top()
+		hud._refresh_affordability()
+		var t6 := Time.get_ticks_usec()
+		controller._process(1.0 / 60.0)
+		var t7 := Time.get_ticks_usec()
+		us["world"] += t1 - t0
+		us["fog"] += t2 - t1
+		us["minimap"] += t3 - t2
+		us["units"] += t4 - t3
+		us["card"] += t5 - t4
+		us["hudtop"] += t6 - t5
+		us["ctrl"] += t7 - t6
+	var line := "BENCH selbench systems %s ms per call" % label
+	for k in us:
+		line += "  %s=%.3f" % [k, float(us[k]) / reps / 1000.0]
+	print(line)
+
+func _sample_frames(frames: int, click: bool, pts: Array = []) -> Dictionary:
+	var samples: Array = []
+	var last := Time.get_ticks_usec()
+	var pt := 0.0
+	var draw := 0
+	for i in frames:
+		if click and i % 30 == 0:
+			controller.issue_command(pts[(i / 30) % pts.size()])
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		samples.append(float(now - last) / 1000.0)
+		last = now
+		pt += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		draw = maxi(draw, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+	var sum := 0.0
+	for x in samples:
+		sum += float(x)
+	samples.sort()
+	return {"avg": sum / frames, "p95": samples[int(frames * 0.95)], "worst": samples[frames - 1], "proc": pt / frames, "draw": draw}
 
 func _run_capture() -> void:
 	if int(mission.get("id", 1)) == 1:

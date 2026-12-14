@@ -4,7 +4,9 @@
 
 An original dark fantasy real time strategy campaign with a retro low poly look. The Lantern Wardens must hold the Fenmarch against the Mirekin Horde across twelve missions, from the Lanterns of Thornwatch to the Black Mire Citadel.
 
-**Play in your browser.** The latest low spec web build is attached to the [v1.0 release](../../releases).
+**Play in your browser.** The latest low spec web build is attached to the [latest release](../../releases/latest).
+
+**New in v1.1.** Smoother play with a big selection, a step by step guide on the first mission (press H to see it again) and a sword drawing loading bar.
 
 ## Features
 
@@ -32,6 +34,7 @@ An original dark fantasy real time strategy campaign with a retro low poly look.
 | Zoom, rotate and tilt | Mouse wheel, Q and E, R and F |
 | Eye level view | V |
 | Pause menu | Esc |
+| Show the first mission tips again | H or Show Tutorial in the pause menu |
 
 ## Run from source
 

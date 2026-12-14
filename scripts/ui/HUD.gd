@@ -580,6 +580,16 @@ func _refresh_objectives() -> void:
 		obj_box.add_child(row)
 	_refresh_top()
 
+## Only swaps the crest frame style when it actually changes. Setting a theme override every refresh made
+## the whole card relayout four times a second.
+var _crest_style_key := ""
+
+func _set_crest_style(key: String, s: StyleBoxFlat) -> void:
+	if key == _crest_style_key:
+		return
+	_crest_style_key = key
+	card_crest.add_theme_stylebox_override("panel", s)
+
 func _update_card() -> void:
 	var sel: Array = controller.selected
 	var crest_style := iron_box(Color(0.08, 0.07, 0.11), DuskPalette.UI_BORDER)
@@ -588,7 +598,7 @@ func _update_card() -> void:
 		card_title.text = "Nothing selected"
 		card_hp.text = ""
 		card_status.text = "Drag a box to select your people. Right click to move, mine, fell pine, build or attack."
-		card_crest.add_theme_stylebox_override("panel", crest_style)
+		_set_crest_style("none", crest_style)
 		crest_tex.texture = _crest("none")
 		return
 	if sel.size() == 1:
@@ -601,7 +611,7 @@ func _update_card() -> void:
 		var tc := DuskPalette.team_color(e.team)
 		crest_style.bg_color = tc.darkened(0.7)
 		crest_style.border_color = tc
-		card_crest.add_theme_stylebox_override("panel", crest_style)
+		_set_crest_style("team%d" % e.team, crest_style)
 		crest_tex.texture = _crest(String(e.kind))
 		if e is Building:
 			if not e.complete:
@@ -622,7 +632,7 @@ func _update_card() -> void:
 	card_hp.text = ""
 	card_status.text = " and ".join(parts) if parts.size() <= 2 else "  ".join(parts)
 	crest_style.border_color = DuskPalette.TEAM_PLAYER
-	card_crest.add_theme_stylebox_override("panel", crest_style)
+	_set_crest_style("group", crest_style)
 	var kinds := {}
 	for e in sel:
 		if is_instance_valid(e):
@@ -737,7 +747,7 @@ func open_pause() -> void:
 	_pause_rig_input = rig.input_enabled
 	get_tree().paused = true
 	rig.input_enabled = false
-	var v := _modal(480, 446)
+	var v := _modal(480, 500)
 	pause_panel = v.get_parent().get_parent()
 	pause_panel.name = "PauseMenu"
 	v.add_child(_label("SHADOW OF THE FEN", 14, DuskPalette.AMBER))
@@ -758,6 +768,12 @@ func open_pause() -> void:
 	pwb.add_theme_color_override("font_color", DuskPalette.AMBER)
 	pwb.pressed.connect(open_password)
 	v.add_child(pwb)
+	var tut := _menu_button("Show Tutorial  (H)", "TutorialButton")
+	tut.pressed.connect(func():
+		close_pause()
+		if main.tutorial:
+			main.tutorial.start())
+	v.add_child(tut)
 	var tb := _menu_button("Return to Title", "TitleButton")
 	tb.pressed.connect(func(): main.return_to_title())
 	v.add_child(tb)
