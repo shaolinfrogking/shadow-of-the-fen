@@ -38,7 +38,7 @@ const MIRE_DARK := Color("1f2e1a")
 const TEAM_PLAYER := Color("4f8cff")
 const TEAM_ENEMY := Color("6dff3a")
 const MOONLIGHT := Color("8fa2ff")
-const AMBIENT := Color("4a3f7a")
+const AMBIENT := Color("5b4f92")
 const FOG := Color("2a1f4a")
 
 const UI_BG := Color(0.055, 0.05, 0.08, 0.92)

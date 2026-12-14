@@ -90,3 +90,9 @@ The page loader is in export_presets.cfg (html/head_include), with a readable co
 
 ## Tests after this pass
 autotest victory t=337, check-all 12 of 12, passwordtest pass, playtest victory t=266, uitest 44 of 44, tuttest pass.
+
+
+# v1.1 fix pass, 14 Dec 2026
+Backup before this pass, /workspace/duskrealm-backup-prefix-20261214-newgame/. The v1.1 zip that had the problems is exports/shadow-of-the-fen-web-itch-v1.1-broken.zip.
+1. Faint duplicate "Lighting the lanterns..." behind the sword. Main.restart_mission drew the in game LoadingLayer panel (HUD label, Main.gd _show_loading) AND the page cover (sword). The cover is 94 percent opaque, so the in game label showed through it, big and faint. On the web only the page cover is shown now.
+2. New Game stall. Not reproducible in Chromium (SwiftShader and llvmpipe), so the fix is defensive. The shader prewarm (ghosts and rings) now runs in _hide_web_loading after the cover has been hidden, not before, so a slow GPU can no longer keep the cover up. The page cover also changes its caption after 30 seconds and hides itself on a wasm error so a crash message is never buried.

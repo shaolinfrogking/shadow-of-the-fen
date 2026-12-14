@@ -101,8 +101,9 @@ func _ready() -> void:
 	else:
 		get_tree().paused = true
 		if DisplayServer.get_name() != "headless":
-			# compile the selection ring and placement ghost shaders now, under the loading cover
-			controller.prewarm(true)
+			# compile the selection ring and placement ghost shaders (see _hide_web_loading)
+			# (the actual prewarm runs in _hide_web_loading, after the page cover is gone, so a slow GPU can
+			# never keep the cover up)
 			_prewarming = true
 		hud.show_briefing()
 
@@ -271,7 +272,10 @@ func restart_mission(n: int) -> void:
 	if DisplayServer.get_name() != "headless":
 		# Building a mission blocks the main thread for a moment, so paint a loading panel first
 		# and the browser keeps showing it instead of looking frozen on the old screen.
-		_show_loading()
+		# On the web the page cover (sword loading bar) is the only loading screen. Drawing this panel as well
+		# left a second, faint "Lighting the lanterns..." showing through the cover behind the sword.
+		if not OS.has_feature("web"):
+			_show_loading()
 		set_web_loading(true)
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -289,10 +293,15 @@ var _prewarming := false
 func _hide_web_loading() -> void:
 	for i in 3:
 		await get_tree().process_frame
-	if _prewarming and is_instance_valid(controller):
-		_prewarming = false
-		controller.prewarm(false)
 	set_web_loading(false)
+	if _prewarming and is_instance_valid(controller):
+		# Compile the selection ring and placement ghost shaders behind the briefing, not behind the cover
+		_prewarming = false
+		controller.prewarm(true)
+		for i in 3:
+			await get_tree().process_frame
+		if is_instance_valid(controller):
+			controller.prewarm(false)
 
 func _show_loading() -> void:
 	var layer := CanvasLayer.new()

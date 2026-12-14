@@ -523,13 +523,13 @@ static func _environment(parent: Node, e: Dictionary) -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = DuskPalette.AMBIENT
-	env.ambient_light_energy = float(e.get("ambient_energy", 0.75))
+	env.ambient_light_energy = float(e.get("ambient_energy", 0.75)) * 1.35
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = float(e.get("exposure", 1.1))
+	env.tonemap_exposure = float(e.get("exposure", 1.1)) * 1.2
 	env.fog_enabled = true
 	env.fog_light_color = DuskPalette.FOG
 	env.fog_light_energy = 1.0
-	env.fog_density = float(e.get("fog_density", 0.011))
+	env.fog_density = float(e.get("fog_density", 0.011)) * 0.75
 	env.fog_sky_affect = 0.0
 	env.glow_enabled = true
 	env.glow_intensity = float(e.get("glow", 0.9))
@@ -543,7 +543,7 @@ static func _environment(parent: Node, e: Dictionary) -> void:
 	var moon := DirectionalLight3D.new()
 	moon.name = "Moonlight"
 	moon.light_color = DuskPalette.MOONLIGHT
-	moon.light_energy = float(e.get("moon_energy", 0.7))
+	moon.light_energy = float(e.get("moon_energy", 0.7)) * 1.35
 	moon.shadow_enabled = false
 	parent.add_child(moon)
 	moon.look_at_from_position(moon_dir * 50.0, Vector3.ZERO, Vector3.UP)

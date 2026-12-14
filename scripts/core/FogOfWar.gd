@@ -119,7 +119,7 @@ func update_now(dt: float) -> void:
 			if visible_now[i] == 1:
 				target = 1.0
 			elif explored[i] == 1:
-				target = 0.42
+				target = 0.55
 			var cur := shown[i]
 			if absf(cur - target) > 0.01:
 				cur = lerpf(cur, target, k)

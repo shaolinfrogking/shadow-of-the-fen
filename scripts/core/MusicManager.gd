@@ -17,8 +17,8 @@ const TRACKS := {
 	"ambient_cathedral_forest": ["ambient/ambient_cathedral_forest.ogg", -3.0],
 	"ambient_ancient_caverns": ["ambient/ambient_ancient_caverns.ogg", -5.0],
 	"combat_darkness_march": ["combat/combat_darkness_march.ogg", -5.0],
-	"stinger_victory": ["stingers/stinger_victory.wav", -3.0],
-	"stinger_defeat": ["stingers/stinger_defeat.wav", -3.0],
+	"stinger_victory": ["stingers/stinger_victory.ogg", -3.0],
+	"stinger_defeat": ["stingers/stinger_defeat.ogg", -3.0],
 }
 const AMBIENT_ORDER := ["ambient_cathedral_forest", "ambient_ancient_caverns"]
 const COMBAT_ORDER := ["combat_darkness_march"]
