@@ -596,6 +596,17 @@ static func free_templates() -> void:
 			(_unit_templates[k] as Node).free()
 	_unit_templates.clear()
 
+static func _add_legs(root: Node3D, leg_mat: Material, x_off: float, hip_y: float, leg_size: Vector3) -> void:
+	var b := Builder.new()
+	add_box(b.st(leg_mat), T(Vector3(0, -hip_y * 0.5, 0)), leg_size)
+	var mesh := b.commit()
+	var leg_l := instance(mesh, "LegL")
+	leg_l.position = Vector3(-x_off, hip_y, 0)
+	root.add_child(leg_l)
+	var leg_r := instance(mesh, "LegR")
+	leg_r.position = Vector3(x_off, hip_y, 0)
+	root.add_child(leg_r)
+
 static func _build_unit_model(kind: String, team: int) -> Node3D:
 	var custom := _glb(kind)
 	if custom:
@@ -640,8 +651,7 @@ static func _build_unit_model(kind: String, team: int) -> Node3D:
 			var skin := mat("skin", Color.WHITE, Vector2.ONE, Color.BLACK, 0.0, tc, 0.35)
 			var dark := mat("hide", Color(0.45, 0.4, 0.45), Vector2.ONE, Color.BLACK, 0.0, tc, 0.45)
 			var sash := mat("cloth", tc, Vector2.ONE, tc, 0.6)
-			add_box(body.st(dark), T(Vector3(-0.1, 0.25, 0)), Vector3(0.14, 0.5, 0.16))
-			add_box(body.st(dark), T(Vector3(0.1, 0.25, 0)), Vector3(0.14, 0.5, 0.16))
+			_add_legs(root, dark, 0.1, 0.5, Vector3(0.14, 0.5, 0.16))
 			add_box(body.st(tunic), T(Vector3(0, 0.78, 0)), Vector3(0.42, 0.58, 0.28))
 			add_box(body.st(sash), T(Vector3(0, 0.68, 0)), Vector3(0.45, 0.1, 0.31))
 			add_box(body.st(tunic), T(Vector3(-0.28, 0.8, 0)), Vector3(0.12, 0.46, 0.14))
@@ -654,8 +664,7 @@ static func _build_unit_model(kind: String, team: int) -> Node3D:
 			var metal := mat("metal", Color(0.9, 0.92, 1.0), Vector2.ONE, Color.BLACK, 0.0, tc, 0.7)
 			var tabard := mat("cloth", tc.darkened(0.15), Vector2.ONE, tc, 0.4, tc, 0.5)
 			var dark := mat("hide", Color(0.4, 0.38, 0.45), Vector2.ONE, Color.BLACK, 0.0, tc, 0.5)
-			add_box(body.st(dark), T(Vector3(-0.12, 0.28, 0)), Vector3(0.16, 0.56, 0.18))
-			add_box(body.st(dark), T(Vector3(0.12, 0.28, 0)), Vector3(0.16, 0.56, 0.18))
+			_add_legs(root, dark, 0.12, 0.56, Vector3(0.16, 0.56, 0.18))
 			add_box(body.st(metal), T(Vector3(0, 0.86, 0)), Vector3(0.5, 0.64, 0.32))
 			add_box(body.st(tabard), T(Vector3(0, 0.72, 0.02)), Vector3(0.42, 0.7, 0.34))
 			add_box(body.st(metal), T(Vector3(-0.32, 1.1, 0)), Vector3(0.2, 0.14, 0.3))
@@ -678,8 +687,7 @@ static func _build_unit_model(kind: String, team: int) -> Node3D:
 			var hide := mat("hide", Color(0.7, 0.7, 0.6), Vector2.ONE, Color.BLACK, 0.0, DuskPalette.NEON_GREEN, 0.3)
 			var eyes := glow(DuskPalette.NEON_GREEN, 5.0, 0.2)
 			var horn := mat("cloth", Color(0.6, 0.6, 0.5))
-			add_box(body.st(skin), T(Vector3(-0.14, 0.24, 0)), Vector3(0.17, 0.48, 0.2))
-			add_box(body.st(skin), T(Vector3(0.14, 0.24, 0)), Vector3(0.17, 0.48, 0.2))
+			_add_legs(root, skin, 0.14, 0.48, Vector3(0.17, 0.48, 0.2))
 			add_box(body.st(hide), T(Vector3(0, 0.5, 0)), Vector3(0.5, 0.25, 0.36))
 			add_box(body.st(skin), T(Vector3(0, 0.85, 0.05), Vector3(0.35, 0, 0)), Vector3(0.56, 0.58, 0.4))
 			add_box(body.st(skin), T(Vector3(-0.36, 0.72, 0.12)), Vector3(0.15, 0.6, 0.17))

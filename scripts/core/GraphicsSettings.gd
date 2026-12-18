@@ -17,7 +17,7 @@ signal changed
 enum { LOW, MEDIUM, HIGH }
 const NAMES := ["Low", "Medium", "High"]
 const CFG_PATH := "user://graphics.cfg"
-const SCALES := [0.5, 0.6, 0.75, 1.0, 1.0]
+const SCALES := [0.55, 0.68, 0.85, 1.0, 1.0]
 const LIGHT_BUDGET := [2, 4, 8, 16, 100000]
 
 ## The level the player picked (the ceiling)

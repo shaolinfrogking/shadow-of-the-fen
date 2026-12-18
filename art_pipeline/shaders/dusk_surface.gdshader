@@ -40,7 +40,9 @@ void fragment() {
 	}
 	float f = fow_sample();
 	float lit = mix(0.03, 1.0, f);
-	ALBEDO = mix(shroud_color.rgb, c.rgb, lit) * lit;
+	// Subtle top/side facet contrast for sharper low-poly readability at zero extra draw-call cost
+	float facet = mix(0.88, 1.12, clamp(NORMAL.y * 0.5 + 0.5, 0.0, 1.0));
+	ALBEDO = mix(shroud_color.rgb, c.rgb * facet, lit) * lit;
 	float pulse = 1.0 + emission_pulse * sin(TIME * 3.0 + world_pos.x * 0.7 + world_pos.z * 0.3);
 	vec3 emit = emission_color.rgb * emission_energy * pulse;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);

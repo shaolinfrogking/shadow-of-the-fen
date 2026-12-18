@@ -36,8 +36,13 @@ var facing := 0.0
 var dying := 0.0
 var stuck := 0
 var model: Node3D
+var body_node: Node3D
+var leg_l: Node3D
+var leg_r: Node3D
 var weapon_pivot: Node3D
 var ring: MeshInstance3D
+var walk_blend := 0.0
+var idle_t := 0.0
 ## True while a group move waits its turn in GameWorld's path queue (big selections are pathed a few per frame)
 var path_pending := false
 
@@ -54,7 +59,12 @@ func setup(w: GameWorld, k: String, t: int) -> void:
 func _ready() -> void:
 	model = LowPolyMeshFactory.unit_model(kind, team)
 	add_child(model)
+	body_node = model.get_node_or_null("Body")
+	leg_l = model.get_node_or_null("LegL")
+	leg_r = model.get_node_or_null("LegR")
 	weapon_pivot = model.get_node_or_null("WeaponPivot")
+	anim_t = randf() * TAU
+	idle_t = randf() * TAU
 	add_child(LowPolyMeshFactory.team_marker(0.5 if kind != "mire_brute" else 0.7, team))
 	ring = LowPolyMeshFactory.selection_ring(0.6, team)
 	ring.visible = false
@@ -231,7 +241,8 @@ func step_path(delta: float) -> bool:
 	else:
 		position += to / d * step
 		facing = atan2(to.x, to.z)
-	position.y = world.height_at(position.x, position.z)
+	var target_y := world.height_at(position.x, position.z)
+	position.y = lerpf(position.y, target_y, 1.0 - exp(-delta * 16.0))
 	return path_i >= path.size()
 
 func _face(p: Vector3) -> void:
@@ -275,20 +286,33 @@ func _death_anim(delta: float) -> void:
 func _animate(delta: float) -> void:
 	if model == null:
 		return
-	if moving:
-		anim_t += delta * 11.0
-		model.position.y = absf(sin(anim_t)) * 0.07
-		model.rotation.z = sin(anim_t) * 0.06
-	else:
-		model.position.y = lerpf(model.position.y, 0.0, 0.3)
-		model.rotation.z = lerpf(model.rotation.z, 0.0, 0.3)
-	model.rotation.y = lerp_angle(model.rotation.y, facing, clampf(delta * 10.0, 0.0, 1.0))
+	var blend_rate := 1.0 - exp(-delta * 10.0)
+	walk_blend = lerpf(walk_blend, 1.0 if moving else 0.0, blend_rate)
+	if walk_blend > 0.005:
+		var spd := maxf(2.0, float(stats.get("speed", 4.0)))
+		anim_t += delta * (2.6 * spd)
+	idle_t += delta
+	var stride := sin(anim_t)
+	model.position.y = absf(stride) * 0.06 * walk_blend
+	model.rotation.x = 0.08 * walk_blend
+	model.rotation.z = stride * 0.045 * walk_blend
+	if body_node:
+		body_node.rotation.y = stride * 0.08 * walk_blend
+	if leg_l and leg_r:
+		var leg_ang := stride * 0.55 * walk_blend
+		leg_l.rotation.x = leg_ang
+		leg_r.rotation.x = -leg_ang
+	model.rotation.y = lerp_angle(model.rotation.y, facing, 1.0 - exp(-delta * 12.0))
 	swing = maxf(0.0, swing - delta * 3.0)
 	if weapon_pivot:
-		weapon_pivot.rotation.x = -sin(swing * PI) * 1.7
+		if swing > 0.001:
+			weapon_pivot.rotation.x = -sin(swing * PI) * 1.7
+		else:
+			weapon_pivot.rotation.x = -stride * 0.22 * walk_blend
 	hurt = maxf(0.0, hurt - delta)
 	var s := 1.0 + hurt * 0.4
-	model.scale = Vector3(s, 1.0, s) * (1.4 if kind == "mire_brute" else 1.0)
+	var breath := 1.0 + sin(idle_t * 2.2) * 0.014 * (1.0 - walk_blend)
+	model.scale = Vector3(s, breath, s) * (1.4 if kind == "mire_brute" else 1.0)
 
 func status() -> String:
 	return status_text

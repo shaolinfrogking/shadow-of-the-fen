@@ -65,7 +65,7 @@ static func image(key: String) -> Image:
 	return img
 
 static func _new_img() -> Image:
-	return Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	return Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 
 static func _rng(seed_value: int) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
@@ -138,9 +138,9 @@ static func _cobble(a: Color, b: Color, mortar: Color, s: int) -> Image:
 			if lx == 0 or ly == 0:
 				c = mortar
 			elif lx == 1 or ly == 1:
-				c = c.lightened(0.12)
+				c = c.lightened(0.18)
 			elif lx == 7 or ly == 7:
-				c = c.darkened(0.3)
+				c = c.darkened(0.36)
 			img.set_pixel(x, y, _jitter(c, r, 0.03))
 	return img
 
@@ -271,7 +271,7 @@ static func _crystal(s: int) -> Image:
 
 ## Builds the per map terrain albedo atlas. tile_keys is one texture key per tile.
 static func compose_terrain(w: int, h: int, tile_keys: PackedStringArray, px_per_tile: int, seed_value: int) -> Image:
-	var out := Image.create(w * px_per_tile, h * px_per_tile, false, Image.FORMAT_RGBA8)
+	var out := Image.create_empty(w * px_per_tile, h * px_per_tile, false, Image.FORMAT_RGBA8)
 	for ty in h:
 		for tx in w:
 			var src := image(tile_keys[ty * w + tx])

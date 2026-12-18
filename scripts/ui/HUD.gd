@@ -310,7 +310,7 @@ func _build() -> void:
 	minimap.stretch_mode = TextureRect.STRETCH_SCALE
 	minimap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mp.add_child(minimap)
-	mini_img = Image.create(world.w, world.h, false, Image.FORMAT_RGBA8)
+	mini_img = Image.create_empty(world.w, world.h, false, Image.FORMAT_RGBA8)
 	mini_tex = ImageTexture.create_from_image(mini_img)
 	minimap.texture = mini_tex
 	mini_marker = MinimapMarker.new()
@@ -955,6 +955,64 @@ func _begin() -> void:
 	get_tree().paused = false
 
 func show_end(won: bool, reason: String) -> void:
+	if won:
+		_show_mission_complete()
+	else:
+		_show_end_panel(false, reason)
+
+## Shows the Mission Complete screen with the level-relevant illustration (loaded on demand so boot stays fast)
+## before transitioning to the Victory Password screen.
+func _show_mission_complete() -> void:
+	if end_panel and is_instance_valid(end_panel):
+		end_panel.queue_free()
+	var mid := int(mission.get("id", 1))
+	var v := _modal(660, 520)
+	end_panel = v.get_parent().get_parent()
+	(end_panel as ColorRect).color = Color(0.01, 0.0, 0.03, 0.56)
+	var hdr := _label("Mission %d Complete" % mid, 34, DuskPalette.AMBER)
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(hdr)
+	var mtitle := _label(String(mission.get("title", "")), 20, DuskPalette.UI_TEXT)
+	mtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(mtitle)
+	var img_path := "res://assets/ui/victory/mission_%02d.jpg" % clampi(mid, 1, 12)
+	var tex: Texture2D = ResourceLoader.load(img_path) as Texture2D
+	if tex:
+		var frame := PanelContainer.new()
+		frame.add_theme_stylebox_override("panel", iron_box(Color(0.03, 0.025, 0.05, 0.98), DuskPalette.AMBER))
+		v.add_child(frame)
+		var tr := TextureRect.new()
+		tr.name = "MissionCompleteImage"
+		tr.texture = tex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(580, 290)
+		frame.add_child(tr)
+	var l := _label(String(mission.get("victory_text", "")), 16, FONT_COL)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(600, 0)
+	v.add_child(l)
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(sp)
+	var hb := HBoxContainer.new()
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(hb)
+	var cont := Button.new()
+	cont.name = "ContinueVictoryButton"
+	cont.text = "Continue"
+	cont.custom_minimum_size = Vector2(220, 44)
+	cont.add_theme_color_override("font_color", DuskPalette.AMBER)
+	cont.pressed.connect(func():
+		MusicManager.play_sfx("ui_click")
+		_show_end_panel(true, ""))
+	hb.add_child(cont)
+	cont.grab_focus()
+
+func _show_end_panel(won: bool, reason: String) -> void:
+	if end_panel and is_instance_valid(end_panel):
+		end_panel.queue_free()
 	var mid := int(mission.get("id", 1))
 	var last := mid >= CampaignManager.mission_count()
 	var v := _modal(640, (340 if last else 400) if won else 300)
