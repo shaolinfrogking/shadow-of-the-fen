@@ -73,37 +73,43 @@ static func build(world: GameWorld, m: Dictionary, env_parent: Node) -> void:
 ## A thin diagonal road over a creek used to leave bridge tiles touching only at their corners,
 ## which A star refuses to cut past water, so whole camps sat behind an uncrossable creek.
 static func _widen_bridges(world: GameWorld) -> void:
-	var walk := func(t: Vector2i) -> bool:
-		return world.in_bounds(t) and world.tile_type(t) != Defs.Tile.WATER
-	var path_kind := func(t: Vector2i) -> bool:
-		return world.in_bounds(t) and (world.tile_type(t) == Defs.Tile.ROAD or world.tile_type(t) == Defs.Tile.BRIDGE)
+	var w := world.w
+	var h := world.h
+	var tiles := world.tiles
+	var T_ROAD := Defs.Tile.ROAD
+	var T_BRIDGE := Defs.Tile.BRIDGE
+	var T_WATER := Defs.Tile.WATER
 	# 1  close corner only links between road or bridge tiles
 	for pass_i in 2:
-		for y in world.h:
-			for x in world.w:
-				var t := Vector2i(x, y)
-				if not path_kind.call(t):
+		for y in h:
+			var row := y * w
+			for x in w - 1:
+				var k := tiles[row + x]
+				if k != T_ROAD and k != T_BRIDGE:
 					continue
-				for d in [Vector2i(1, 1), Vector2i(1, -1)]:
-					var n: Vector2i = t + d
-					if not path_kind.call(n):
-						continue
-					var a := Vector2i(n.x, t.y)
-					var b := Vector2i(t.x, n.y)
-					if walk.call(a) or walk.call(b):
-						continue
-					world.set_tile(a, Defs.Tile.BRIDGE)
+				if y + 1 < h:
+					var kn := tiles[row + w + x + 1]
+					if (kn == T_ROAD or kn == T_BRIDGE) and tiles[row + x + 1] == T_WATER and tiles[row + w + x] == T_WATER:
+						tiles[row + x + 1] = T_BRIDGE
+				if y - 1 >= 0:
+					var kn2 := tiles[row - w + x + 1]
+					if (kn2 == T_ROAD or kn2 == T_BRIDGE) and tiles[row + x + 1] == T_WATER and tiles[row - w + x] == T_WATER:
+						tiles[row + x + 1] = T_BRIDGE
 	# 2  widen every bridge to at least 2 tiles across
-	var orig: Array = []
-	for y in world.h:
-		for x in world.w:
-			if world.tile_type(Vector2i(x, y)) == Defs.Tile.BRIDGE:
-				orig.append(Vector2i(x, y))
-	for t in orig:
-		for d in [Vector2i(1, 0), Vector2i(0, 1)]:
-			var n: Vector2i = t + d
-			if world.in_bounds(n) and world.tile_type(n) == Defs.Tile.WATER:
-				world.set_tile(n, Defs.Tile.BRIDGE)
+	var orig: PackedVector2Array = PackedVector2Array()
+	for y in h:
+		var row := y * w
+		for x in w:
+			if tiles[row + x] == T_BRIDGE:
+				orig.append(Vector2(x, y))
+	for v in orig:
+		var x := int(v.x)
+		var y := int(v.y)
+		var row := y * w
+		if x + 1 < w and tiles[row + x + 1] == T_WATER:
+			tiles[row + x + 1] = T_BRIDGE
+		if y + 1 < h and tiles[row + w + x] == T_WATER:
+			tiles[row + w + x] = T_BRIDGE
 
 # ------------------------------------------------------------------ helpers
 static func _v2i(a) -> Vector2i:
@@ -160,25 +166,56 @@ static func _forests(world: GameWorld, terrain: Dictionary, rng: RandomNumberGen
 	var fn: Dictionary = terrain.get("forest_noise", {})
 	var fn_density := float(fn.get("density", 0.0))
 	var fn_threshold := float(fn.get("threshold", 0.35))
-	for y in world.h:
-		for x in world.w:
-			var t := Vector2i(x, y)
-			var cur := world.tile_type(t)
-			if cur != Defs.Tile.GRASS and cur != Defs.Tile.DIRT:
+	var forest_rects: Array[Rect2i] = []
+	var forest_dens: PackedFloat32Array = PackedFloat32Array()
+	for fr in terrain.get("forests", []):
+		forest_rects.append(_rect(fr["rect"]))
+		forest_dens.append(float(fr.get("density", 0.75)))
+	var fcount := forest_rects.size()
+	var rcount := reserved.size()
+	var w := world.w
+	var h := world.h
+	var tiles := world.tiles
+	var T_GRASS := Defs.Tile.GRASS
+	var T_DIRT := Defs.Tile.DIRT
+	var T_ROAD := Defs.Tile.ROAD
+	var T_BRIDGE := Defs.Tile.BRIDGE
+	var T_FOREST := Defs.Tile.FOREST
+	for y in h:
+		var row := y * w
+		for x in w:
+			var cur := tiles[row + x]
+			if cur != T_GRASS and cur != T_DIRT:
 				continue
-			if _is_reserved(t, reserved):
+			var is_res := false
+			for ri in rcount:
+				var rr: Rect2i = reserved[ri]
+				if x >= rr.position.x and x < rr.end.x and y >= rr.position.y and y < rr.end.y:
+					is_res = true
+					break
+			if is_res:
 				continue
 			var chance := 0.0
-			for fr in terrain.get("forests", []):
-				var rr := _rect(fr["rect"])
-				if rr.has_point(t):
-					chance = maxf(chance, float(fr.get("density", 0.75)))
+			for fi in fcount:
+				var frr := forest_rects[fi]
+				if x >= frr.position.x and x < frr.end.x and y >= frr.position.y and y < frr.end.y:
+					chance = maxf(chance, forest_dens[fi])
 			if fn_density > 0.0 and noise.get_noise_2d(x, y) > fn_threshold:
 				chance = maxf(chance, fn_density)
-			if chance > 0.0 and _near_road(world, t):
-				chance *= 0.25
+			if chance > 0.0:
+				var nr := false
+				if x + 1 < w and (tiles[row + x + 1] == T_ROAD or tiles[row + x + 1] == T_BRIDGE):
+					nr = true
+				elif x > 0 and (tiles[row + x - 1] == T_ROAD or tiles[row + x - 1] == T_BRIDGE):
+					nr = true
+				elif y + 1 < h and (tiles[row + w + x] == T_ROAD or tiles[row + w + x] == T_BRIDGE):
+					nr = true
+				elif y > 0 and (tiles[row - w + x] == T_ROAD or tiles[row - w + x] == T_BRIDGE):
+					nr = true
+				if nr:
+					chance *= 0.25
 			if rng.randf() < chance:
-				world.set_tile(t, Defs.Tile.FOREST)
+				tiles[row + x] = T_FOREST
 
 static func _near_road(world: GameWorld, t: Vector2i) -> bool:
 	for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -203,34 +240,70 @@ static func _heights(world: GameWorld, terrain: Dictionary, rng: RandomNumberGen
 	var amp := float(terrain.get("height_amp", 1.2))
 	world.water_level = -0.45
 	world.deck_height = world.water_level + 0.75
-	for cz in world.h + 1:
-		for cx in world.w + 1:
+	var w := world.w
+	var h := world.h
+	var tiles := world.tiles
+	var heights := world.heights
+	var wl := world.water_level
+	var dh := world.deck_height
+	var T_WATER := Defs.Tile.WATER
+	var T_BRIDGE := Defs.Tile.BRIDGE
+	var T_ROAD := Defs.Tile.ROAD
+	var T_FOREST := Defs.Tile.FOREST
+	for cz in h + 1:
+		var hrow := cz * (w + 1)
+		var y0_ok := cz > 0
+		var y1_ok := cz < h
+		var r0 := (cz - 1) * w
+		var r1 := cz * w
+		for cx in w + 1:
 			var hgt := 0.35 + noise.get_noise_2d(cx, cz) * amp
-			var kinds := _corner_tiles(world, cx, cz)
+			var n_total := 0
 			var n_water := 0
 			var n_bridge := 0
 			var n_road := 0
 			var n_forest := 0
-			for k in kinds:
-				if k == Defs.Tile.WATER:
-					n_water += 1
-				elif k == Defs.Tile.BRIDGE:
-					n_bridge += 1
-				elif k == Defs.Tile.ROAD:
-					n_road += 1
-				elif k == Defs.Tile.FOREST:
-					n_forest += 1
+			var x0_ok := cx > 0
+			var x1_ok := cx < w
+			if y0_ok and x0_ok:
+				n_total += 1
+				var k := tiles[r0 + cx - 1]
+				if k == T_WATER: n_water += 1
+				elif k == T_BRIDGE: n_bridge += 1
+				elif k == T_ROAD: n_road += 1
+				elif k == T_FOREST: n_forest += 1
+			if y0_ok and x1_ok:
+				n_total += 1
+				var k := tiles[r0 + cx]
+				if k == T_WATER: n_water += 1
+				elif k == T_BRIDGE: n_bridge += 1
+				elif k == T_ROAD: n_road += 1
+				elif k == T_FOREST: n_forest += 1
+			if y1_ok and x0_ok:
+				n_total += 1
+				var k := tiles[r1 + cx - 1]
+				if k == T_WATER: n_water += 1
+				elif k == T_BRIDGE: n_bridge += 1
+				elif k == T_ROAD: n_road += 1
+				elif k == T_FOREST: n_forest += 1
+			if y1_ok and x1_ok:
+				n_total += 1
+				var k := tiles[r1 + cx]
+				if k == T_WATER: n_water += 1
+				elif k == T_BRIDGE: n_bridge += 1
+				elif k == T_ROAD: n_road += 1
+				elif k == T_FOREST: n_forest += 1
 			if n_road > 0:
 				hgt = 0.3 + (hgt - 0.3) * 0.35
-			if n_forest == kinds.size():
+			if n_forest == n_total:
 				hgt += 0.25
-			if n_water + n_bridge == kinds.size() and n_water > 0:
-				hgt = world.water_level - 0.7
+			if n_water + n_bridge == n_total and n_water > 0:
+				hgt = wl - 0.7
 			elif n_water > 0 or n_bridge > 0:
-				hgt = clampf(hgt, world.water_level + 0.25, world.water_level + 0.55)
+				hgt = clampf(hgt, wl + 0.25, wl + 0.55)
 				if n_bridge > 0 and n_road > 0:
-					hgt = world.deck_height - 0.08
-			world.set_corner_h(cx, cz, hgt)
+					hgt = dh - 0.08
+			heights[hrow + cx] = hgt
 	# Flatten pre placed building pads so foundations sit cleanly
 	for b in m.get("player", {}).get("buildings", []):
 		_flatten(world, _v2i(b["tile"]), int(Defs.BUILDINGS[b["kind"]]["size"]))
@@ -282,28 +355,92 @@ static func _terrain_mesh(world: GameWorld, rng: RandomNumberGenerator) -> void:
 	var root := Node3D.new()
 	root.name = "Terrain"
 	world.props_root.add_child(root)
+	var inv_wsx := 1.0 / ws.x
+	var inv_wsy := 1.0 / ws.y
+	var hw := world.w + 1
+	var heights := world.heights
+	var tile_s := Defs.TILE
 	for cy in range(0, world.h, CHUNK):
+		var y_end := mini(cy + CHUNK, world.h)
 		for cx in range(0, world.w, CHUNK):
-			var st := SurfaceTool.new()
-			st.begin(Mesh.PRIMITIVE_TRIANGLES)
-			for y in range(cy, mini(cy + CHUNK, world.h)):
-				for x in range(cx, mini(cx + CHUNK, world.w)):
-					var p00 := Vector3(x * Defs.TILE, world.corner_h(x, y), y * Defs.TILE)
-					var p10 := Vector3((x + 1) * Defs.TILE, world.corner_h(x + 1, y), y * Defs.TILE)
-					var p01 := Vector3(x * Defs.TILE, world.corner_h(x, y + 1), (y + 1) * Defs.TILE)
-					var p11 := Vector3((x + 1) * Defs.TILE, world.corner_h(x + 1, y + 1), (y + 1) * Defs.TILE)
-					var u00 := Vector2(p00.x / ws.x, p00.z / ws.y)
-					var u10 := Vector2(p10.x / ws.x, p10.z / ws.y)
-					var u01 := Vector2(p01.x / ws.x, p01.z / ws.y)
-					var u11 := Vector2(p11.x / ws.x, p11.z / ws.y)
-					var below := Vector3((x + 0.5) * Defs.TILE, -50.0, (y + 0.5) * Defs.TILE)
-					if (x + y) % 2 == 0:
-						LowPolyMeshFactory.tri(st, p00, p10, p11, u00, u10, u11, below)
-						LowPolyMeshFactory.tri(st, p00, p11, p01, u00, u11, u01, below)
+			var x_end := mini(cx + CHUNK, world.w)
+			var n_verts := (y_end - cy) * (x_end - cx) * 6
+			var verts := PackedVector3Array()
+			var norms := PackedVector3Array()
+			var uvs := PackedVector2Array()
+			verts.resize(n_verts)
+			norms.resize(n_verts)
+			uvs.resize(n_verts)
+			var vi := 0
+			for y in range(cy, y_end):
+				var z0 := y * tile_s
+				var z1 := (y + 1) * tile_s
+				var v0 := z0 * inv_wsy
+				var v1 := z1 * inv_wsy
+				var hr0 := y * hw
+				var hr1 := (y + 1) * hw
+				for x in range(cx, x_end):
+					var x0 := x * tile_s
+					var x1 := (x + 1) * tile_s
+					var u0 := x0 * inv_wsx
+					var u1 := x1 * inv_wsx
+					var p00 := Vector3(x0, heights[hr0 + x], z0)
+					var p10 := Vector3(x1, heights[hr0 + x + 1], z0)
+					var p01 := Vector3(x0, heights[hr1 + x], z1)
+					var p11 := Vector3(x1, heights[hr1 + x + 1], z1)
+					var u00 := Vector2(u0, v0)
+					var u10 := Vector2(u1, v0)
+					var u01 := Vector2(u0, v1)
+					var u11 := Vector2(u1, v1)
+					if ((x + y) & 1) == 0:
+						var n1 := (p11 - p00).cross(p10 - p00).normalized()
+						if n1.y < 0.0:
+							n1 = -n1
+							verts[vi] = p00; norms[vi] = n1; uvs[vi] = u00; vi += 1
+							verts[vi] = p11; norms[vi] = n1; uvs[vi] = u11; vi += 1
+							verts[vi] = p10; norms[vi] = n1; uvs[vi] = u10; vi += 1
+						else:
+							verts[vi] = p00; norms[vi] = n1; uvs[vi] = u00; vi += 1
+							verts[vi] = p10; norms[vi] = n1; uvs[vi] = u10; vi += 1
+							verts[vi] = p11; norms[vi] = n1; uvs[vi] = u11; vi += 1
+						var n2 := (p01 - p00).cross(p11 - p00).normalized()
+						if n2.y < 0.0:
+							n2 = -n2
+							verts[vi] = p00; norms[vi] = n2; uvs[vi] = u00; vi += 1
+							verts[vi] = p01; norms[vi] = n2; uvs[vi] = u01; vi += 1
+							verts[vi] = p11; norms[vi] = n2; uvs[vi] = u11; vi += 1
+						else:
+							verts[vi] = p00; norms[vi] = n2; uvs[vi] = u00; vi += 1
+							verts[vi] = p11; norms[vi] = n2; uvs[vi] = u11; vi += 1
+							verts[vi] = p01; norms[vi] = n2; uvs[vi] = u01; vi += 1
 					else:
-						LowPolyMeshFactory.tri(st, p00, p10, p01, u00, u10, u01, below)
-						LowPolyMeshFactory.tri(st, p10, p11, p01, u10, u11, u01, below)
-			var mesh := st.commit()
+						var n1 := (p01 - p00).cross(p10 - p00).normalized()
+						if n1.y < 0.0:
+							n1 = -n1
+							verts[vi] = p00; norms[vi] = n1; uvs[vi] = u00; vi += 1
+							verts[vi] = p01; norms[vi] = n1; uvs[vi] = u01; vi += 1
+							verts[vi] = p10; norms[vi] = n1; uvs[vi] = u10; vi += 1
+						else:
+							verts[vi] = p00; norms[vi] = n1; uvs[vi] = u00; vi += 1
+							verts[vi] = p10; norms[vi] = n1; uvs[vi] = u10; vi += 1
+							verts[vi] = p01; norms[vi] = n1; uvs[vi] = u01; vi += 1
+						var n2 := (p01 - p10).cross(p11 - p10).normalized()
+						if n2.y < 0.0:
+							n2 = -n2
+							verts[vi] = p10; norms[vi] = n2; uvs[vi] = u10; vi += 1
+							verts[vi] = p01; norms[vi] = n2; uvs[vi] = u01; vi += 1
+							verts[vi] = p11; norms[vi] = n2; uvs[vi] = u11; vi += 1
+						else:
+							verts[vi] = p10; norms[vi] = n2; uvs[vi] = u10; vi += 1
+							verts[vi] = p11; norms[vi] = n2; uvs[vi] = u11; vi += 1
+							verts[vi] = p01; norms[vi] = n2; uvs[vi] = u01; vi += 1
+			var arrays := []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = verts
+			arrays[Mesh.ARRAY_NORMAL] = norms
+			arrays[Mesh.ARRAY_TEX_UV] = uvs
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 			mesh.surface_set_material(0, mat)
 			var mi := LowPolyMeshFactory.instance(mesh, "Chunk_%d_%d" % [cx, cy])
 			root.add_child(mi)

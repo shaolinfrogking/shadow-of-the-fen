@@ -8,6 +8,7 @@ extends RefCounted
 const SIZE := 32
 static var _tex_cache: Dictionary = {}
 static var _img_cache: Dictionary = {}
+static var _bytes_cache: Dictionary = {}
 
 static func texture(key: String) -> Texture2D:
 	if _tex_cache.has(key):
@@ -269,44 +270,95 @@ static func _crystal(s: int) -> Image:
 			img.set_pixel(x, y, _jitter(c, r, 0.03))
 	return img
 
+static func _img_bytes(key: String) -> PackedByteArray:
+	if not _bytes_cache.has(key):
+		_bytes_cache[key] = image(key).get_data()
+	return _bytes_cache[key]
+
 ## Builds the per map terrain albedo atlas. tile_keys is one texture key per tile.
 static func compose_terrain(w: int, h: int, tile_keys: PackedStringArray, px_per_tile: int, seed_value: int) -> Image:
-	var out := Image.create_empty(w * px_per_tile, h * px_per_tile, false, Image.FORMAT_RGBA8)
+	var ow := w * px_per_tile
+	var oh := h * px_per_tile
+	var out := Image.create_empty(ow, oh, false, Image.FORMAT_RGBA8)
+	var src_imgs: Dictionary = {}
+	var src_bytes_map: Dictionary = {}
 	for ty in h:
+		var row := ty * w
+		var py := ty * px_per_tile
+		var sy := py & (SIZE - 1)
 		for tx in w:
-			var src := image(tile_keys[ty * w + tx])
-			var sx := (tx * px_per_tile) % SIZE
-			var sy := (ty * px_per_tile) % SIZE
-			out.blit_rect(src, Rect2i(sx, sy, px_per_tile, px_per_tile), Vector2i(tx * px_per_tile, ty * px_per_tile))
-	# Dither the borders between different surfaces so roads and mire edges feel hand painted
+			var k := tile_keys[row + tx]
+			var src: Image = src_imgs.get(k)
+			if src == null:
+				src = image(k)
+				src_imgs[k] = src
+				src_bytes_map[k] = _img_bytes(k)
+			var px := tx * px_per_tile
+			out.blit_rect(src, Rect2i(px & (SIZE - 1), sy, px_per_tile, px_per_tile), Vector2i(px, py))
+	# Dither the borders between different surfaces directly on RGBA8 bytes (identical look, much faster in WASM)
+	var out_bytes := out.get_data()
 	var r := _rng(seed_value)
+	var smask := SIZE - 1
 	for ty in h:
+		var row := ty * w
+		var py := ty * px_per_tile
 		for tx in w:
-			var k := tile_keys[ty * w + tx]
-			for n in [Vector2i(1, 0), Vector2i(0, 1)]:
-				var nx: int = tx + n.x
-				var ny: int = ty + n.y
-				if nx >= w or ny >= h:
-					continue
-				var nk := tile_keys[ny * w + nx]
-				if nk == k:
-					continue
-				var src_a := image(k)
-				var src_b := image(nk)
-				for i in px_per_tile:
-					for d in 3:
-						if r.randf() > 0.5 - d * 0.12:
-							continue
-						if n.x == 1:
-							var bx := (tx + 1) * px_per_tile - 1 - d
-							var bx2 := (tx + 1) * px_per_tile + d
-							var by := ty * px_per_tile + i
-							out.set_pixel(bx, by, src_b.get_pixel(bx % SIZE, by % SIZE))
-							out.set_pixel(bx2, by, src_a.get_pixel(bx2 % SIZE, by % SIZE))
-						else:
-							var cy := (ty + 1) * px_per_tile - 1 - d
-							var cy2 := (ty + 1) * px_per_tile + d
-							var cx := tx * px_per_tile + i
-							out.set_pixel(cx, cy, src_b.get_pixel(cx % SIZE, cy % SIZE))
-							out.set_pixel(cx, cy2, src_a.get_pixel(cx % SIZE, cy2 % SIZE))
+			var k := tile_keys[row + tx]
+			var px := tx * px_per_tile
+			# Right neighbour (1, 0)
+			if tx + 1 < w:
+				var nk := tile_keys[row + tx + 1]
+				if nk != k:
+					var ba: PackedByteArray = src_bytes_map[k]
+					var bb: PackedByteArray = src_bytes_map[nk]
+					var edge_x := px + px_per_tile
+					for i in px_per_tile:
+						var by := py + i
+						var out_row := by * ow
+						var src_row := (by & smask) * SIZE
+						for d in 3:
+							if r.randf() > 0.5 - d * 0.12:
+								continue
+							var bx := edge_x - 1 - d
+							var bx2 := edge_x + d
+							var o1 := (out_row + bx) * 4
+							var s1 := (src_row + (bx & smask)) * 4
+							out_bytes[o1] = bb[s1]
+							out_bytes[o1 + 1] = bb[s1 + 1]
+							out_bytes[o1 + 2] = bb[s1 + 2]
+							out_bytes[o1 + 3] = bb[s1 + 3]
+							var o2 := (out_row + bx2) * 4
+							var s2 := (src_row + (bx2 & smask)) * 4
+							out_bytes[o2] = ba[s2]
+							out_bytes[o2 + 1] = ba[s2 + 1]
+							out_bytes[o2 + 2] = ba[s2 + 2]
+							out_bytes[o2 + 3] = ba[s2 + 3]
+			# Bottom neighbour (0, 1)
+			if ty + 1 < h:
+				var nk2 := tile_keys[row + w + tx]
+				if nk2 != k:
+					var ba2: PackedByteArray = src_bytes_map[k]
+					var bb2: PackedByteArray = src_bytes_map[nk2]
+					var edge_y := py + px_per_tile
+					for i in px_per_tile:
+						var cx := px + i
+						var sxm := cx & smask
+						for d in 3:
+							if r.randf() > 0.5 - d * 0.12:
+								continue
+							var cy := edge_y - 1 - d
+							var cy2 := edge_y + d
+							var o1 := (cy * ow + cx) * 4
+							var s1 := ((cy & smask) * SIZE + sxm) * 4
+							out_bytes[o1] = bb2[s1]
+							out_bytes[o1 + 1] = bb2[s1 + 1]
+							out_bytes[o1 + 2] = bb2[s1 + 2]
+							out_bytes[o1 + 3] = bb2[s1 + 3]
+							var o2 := (cy2 * ow + cx) * 4
+							var s2 := ((cy2 & smask) * SIZE + sxm) * 4
+							out_bytes[o2] = ba2[s2]
+							out_bytes[o2 + 1] = ba2[s2 + 1]
+							out_bytes[o2 + 2] = ba2[s2 + 2]
+							out_bytes[o2 + 3] = ba2[s2 + 3]
+	out.set_data(ow, oh, false, Image.FORMAT_RGBA8, out_bytes)
 	return out

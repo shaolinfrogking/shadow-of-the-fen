@@ -278,7 +278,6 @@ func restart_mission(n: int) -> void:
 			_show_loading()
 		set_web_loading(true)
 		await get_tree().process_frame
-		await get_tree().process_frame
 	get_tree().reload_current_scene()
 
 ## In the browser, a page level "Lighting the lanterns..." cover with a spinning ring. The browser animates the
@@ -291,17 +290,12 @@ func set_web_loading(on: bool) -> void:
 var _prewarming := false
 
 func _hide_web_loading() -> void:
-	for i in 3:
-		await get_tree().process_frame
+	# Wait 1 frame so the new scene (title or mission + briefing) has rendered before dropping the cover.
+	# Selection rings and placement ghosts share unshaded_flat.gdshader with unit team markers, so no extra
+	# shader prewarm pass is needed.
+	await get_tree().process_frame
 	set_web_loading(false)
-	if _prewarming and is_instance_valid(controller):
-		# Compile the selection ring and placement ghost shaders behind the briefing, not behind the cover
-		_prewarming = false
-		controller.prewarm(true)
-		for i in 3:
-			await get_tree().process_frame
-		if is_instance_valid(controller):
-			controller.prewarm(false)
+	_prewarming = false
 
 func _show_loading() -> void:
 	var layer := CanvasLayer.new()

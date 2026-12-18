@@ -8,6 +8,7 @@ extends RefCounted
 ## prefab key (for example homestead.glb) and LevelLoader will use it instead. See PIPELINE.md.
 
 const SURFACE_SHADER := preload("res://art_pipeline/shaders/dusk_surface.gdshader")
+const UNSHADED_SHADER := preload("res://art_pipeline/shaders/unshaded_flat.gdshader")
 const MODEL_DIR := "res://art_pipeline/models/"
 
 static var _mat_cache: Dictionary = {}
@@ -727,6 +728,16 @@ static func _build_unit_model(kind: String, team: int) -> Node3D:
 		root.scale = Vector3.ONE * 1.4
 	return root
 
+static func _unshaded_mat(col: Color) -> ShaderMaterial:
+	var key := "unshaded_%s" % col.to_html()
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = UNSHADED_SHADER
+	m.set_shader_parameter("color", col)
+	_mat_cache[key] = m
+	return m
+
 ## Always on soft team disc under every unit, blue for the Lantern Wardens and marsh green for the Mirekin
 static func team_marker(radius: float, team: int) -> MeshInstance3D:
 	var key := "team_marker_%s_%d" % [radius, team]
@@ -734,13 +745,8 @@ static func team_marker(radius: float, team: int) -> MeshInstance3D:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		add_ring(st, radius * 0.62, radius, 18)
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		var c := DuskPalette.team_color(team) if team >= 0 else Color(0.9, 0.8, 0.6)
-		m.albedo_color = Color(c.r, c.g, c.b, 0.55)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.no_depth_test = false
+		var m := _unshaded_mat(Color(c.r, c.g, c.b, 0.55))
 		var mesh := st.commit()
 		mesh.surface_set_material(0, m)
 		_mesh_cache[key] = mesh
@@ -754,11 +760,8 @@ static func selection_ring(radius: float, team: int) -> MeshInstance3D:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		add_ring(st, radius * 0.82, radius, 20)
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color(0.45, 0.95, 1.0, 0.9) if team == 0 else Color(1.0, 0.35, 0.3, 0.9)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var col := Color(0.45, 0.95, 1.0, 0.9) if team == 0 else Color(1.0, 0.35, 0.3, 0.9)
+		var m := _unshaded_mat(col)
 		var mesh := st.commit()
 		mesh.surface_set_material(0, m)
 		_mesh_cache[key] = mesh
@@ -766,13 +769,5 @@ static func selection_ring(radius: float, team: int) -> MeshInstance3D:
 	mi.position.y = 0.08
 	return mi
 
-static func ghost_material(ok: bool) -> StandardMaterial3D:
-	var key := "ghost_%s" % ok
-	if _mat_cache.has(key):
-		return _mat_cache[key]
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(0.3, 1.0, 0.55, 0.45) if ok else Color(1.0, 0.25, 0.25, 0.45)
-	_mat_cache[key] = m
-	return m
+static func ghost_material(ok: bool) -> Material:
+	return _unshaded_mat(Color(0.3, 1.0, 0.55, 0.45) if ok else Color(1.0, 0.25, 0.25, 0.45))

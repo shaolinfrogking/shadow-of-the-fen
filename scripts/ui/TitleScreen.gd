@@ -7,6 +7,8 @@ var main: Node
 var root: Control
 var pw: PasswordDialog
 var credits: CreditsDialog
+var _warm_keys: PackedStringArray = PackedStringArray()
+var _warm_i := 0
 
 func _init() -> void:
 	name = "TitleScreen"
@@ -26,6 +28,14 @@ func _start_menu_music() -> void:
 	await get_tree().create_timer(0.35, true, false, true).timeout
 	if is_inside_tree() and main != null and main.title == self:
 		MusicManager.play_menu()
+		# Gently warm procedural terrain and prop textures one per frame while the player is on the title screen
+		_warm_keys = PackedStringArray(["grass", "forest_floor", "cobble", "dirt", "mire", "riverbed", "planks", "shingles", "thatch", "stone_bricks", "bark", "needles", "rock", "cloth", "metal", "mire_skin", "crystal", "skin", "hide"])
+		_warm_i = 0
+
+func _process(_delta: float) -> void:
+	if _warm_i < _warm_keys.size():
+		PixelTextureFactory.texture(_warm_keys[_warm_i])
+		_warm_i += 1
 
 func _build() -> void:
 	root = Control.new()
